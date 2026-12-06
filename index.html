@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thuli Coffee Room</title>
+<meta name="description" content="A filter coffee room in Chennai. Scroll through the cup, the brew, the tea and the reserve.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,800&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="loader"><div><b>Thuli</b><i id="bar"></i><span id="pct">0</span></div></div>
+<div id="cur"></div>
+<nav><b>Thuli</b><a href="#menu">Menu</a><a href="#reserve">Reserve</a></nav>
+<div id="words" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="grain" aria-hidden="true"></div>
+<div id="ui"></div>
+<ol id="dots" aria-label="Chapters"></ol>
+<div id="story"></div>
+<section id="menu">
+  <h2>Today at the counter</h2>
+  <div class="tabs" role="tablist"></div>
+  <ul id="items"></ul>
+  <section id="reserve">
+    <h2>Hold a table</h2>
+    <form id="rf">
+      <label>Name<input name="n" required autocomplete="name"></label>
+      <label>Date<input name="d" type="date" required></label>
+      <label>Guests<select name="g"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <button>Send on WhatsApp</button>
+    </form>
+  </section>
+  <div class="big">Thuli</div>
+  <footer><span>12 Nungambakkam High Rd, Chennai</span><span>Open daily, 7 am to 10 pm</span><a href="https://maps.google.com/?q=Nungambakkam+High+Road+Chennai">Get directions</a></footer>
+</section>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
