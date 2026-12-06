@@ -1,6 +1,6 @@
 # Thuli Coffee Room
 
-Scroll-driven 3D café site. Three.js + Lenis + Vite. Five hero models (latte cup, coffee maker, takeaway cup, mint-tea tray, black-gold reserve cup), each optimised to ~0.5 MB (meshopt + WebP textures).
+Scroll-driven 3D café site. Three.js + Lenis + Vite. Procedural glass-cup pour story, then four hero models (coffee maker, takeaway cup, mint-tea tray, black-gold reserve cup), each optimised to ~0.5 MB (meshopt + WebP textures).
 
 ## Run
 ```
@@ -22,4 +22,4 @@ npm run build    # outputs dist/
 
 ## Model credits
 Add the Sketchfab author and licence for each model here (required for CC-BY):
-- latte.glb, maker.glb, takeaway.glb, tea.glb, reserve.glb
+- maker.glb, takeaway.glb, tea.glb, reserve.glb
