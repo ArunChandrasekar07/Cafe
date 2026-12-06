@@ -74,7 +74,7 @@ mgr.onProgress = (_, a, b) => { const p = Math.round(a / b * 100); $('#pct').tex
 mgr.onLoad = () => setTimeout(() => $('#loader').classList.add('off'), 350);
 const loader = new GLTFLoader(mgr); loader.setMeshoptDecoder(MeshoptDecoder);
 const M = CH.map(() => null);
-CH.forEach((c, i) => loader.load(`./models/${c.file}.glb`, (g) => {
+CH.forEach((c, i) => loader.load((window.__MODELS && window.__MODELS[c.file]) || `./models/${c.file}.glb`, (g) => {
   const obj = g.scene, box = new THREE.Box3().setFromObject(obj), sz = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
   const k = c.size / Math.max(sz.x, sz.y, sz.z);
   obj.position.sub(ctr); // centre on pivot
