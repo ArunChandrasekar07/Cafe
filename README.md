@@ -28,3 +28,11 @@ Add the Sketchfab author and licence for each model here (required for CC-BY):
 `src/interact.js` + `src/interact.css` add: drink customiser and order bag (WhatsApp order), menu search with one-tap add, booking time/seating chips with live summary, keyboard chapter navigation (arrow keys / PageUp / PageDown / Home / End), clickable chapter links, story-highlight notes, spotlight cards, magnetic buttons, scroll-reactive marquee and toasts.
 The locked 3D scene is untouched. To remove the whole layer, delete the `import './interact.js'` line and the last line (bridge) in `src/main.js`.
 Saved versions: `locked-v1.1` (exactly your uploaded file), `v2.0-interactive` (this).
+
+## v2.1 fixes (found from a screen recording)
+- Nav now highlights "Line-up" then "Visit" below the 3D chapters (it used to stick on "Line-up").
+- Swirl → brew hand-off: no empty stage; giant background words fade faster so they don't pile up.
+- Chapter headlines fade in place instead of sliding back half-hidden.
+- Line-up grid is 3 + 3 (was 5 + 1 orphan); 2 columns on tablets, 1 on phones, 6 on very wide screens.
+- Footer has room so the floating order button never covers the links.
+Saved versions: `pre-recording-fixes` (before), `v2.1-recording-fixes` (this).

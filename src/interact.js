@@ -137,6 +137,11 @@ function init() {
     if (!fn) return; s.classList.add('k-link'); s.tabIndex = 0; s.setAttribute('role', 'button'); s.addEventListener('click', fn); s.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
   });
 
+  /* ---- nav highlight: keeps working below the 3D chapters (Line-up, then Visit at the booking section and footer) ---- */
+  const links = $$('#nav .lk'), lu = $('#lineup'), rs = $('#reserve');
+  const navSync = () => { const y = scrollY + innerHeight * .4, act = y >= rs.offsetTop ? 3 : y >= lu.offsetTop ? 2 : scrollY / chH() >= 3.5 ? 1 : 0; links.forEach((a, n) => a.classList.toggle('on', n === act)); };
+  addEventListener('scroll', navSync, { passive: true }); setInterval(navSync, 150); navSync();
+
   /* ---- polish: spotlight cards, magnetic buttons, marquee reacts to scroll ---- */
   $$('.card').forEach((c) => c.addEventListener('pointermove', (e) => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }));
   if (!TOUCH && !RM) $$('#nav .cta,.card button,#rf button,#nl button,#bag').forEach((b) => { b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); b.style.translate = `${(e.clientX - r.left - r.width / 2) * .22}px ${(e.clientY - r.top - r.height / 2) * .3}px`; }); b.addEventListener('pointerleave', () => { b.style.translate = ''; }); });
