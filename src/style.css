@@ -116,7 +116,3 @@ html{scrollbar-width:thin;scrollbar-color:#6b5036 #120b08}
   #rf input,#rf select,#nl input{min-width:0;width:100%}#rf label{flex:1 1 100%}#rf button{width:100%}
 }
 @media (hover:none){.card:hover{box-shadow:0 12px 30px -14px #00000066}#items li:hover{padding-left:0;color:inherit}}
-
-#nav .lk:not(.on):hover{background:#ffffff14;color:#fff}
-.card button:active,#nav .cta:active,#rf button:active,#nl button:active,.tabs button:active{transform:scale(.96)}
-#items li{cursor:default}

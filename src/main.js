@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import Lenis from 'lenis';
+import './interact.js'; // interactivity layer (additive)
 
 const WHATSAPP = '919999999999'; // <- the café's WhatsApp number (country code, no +)
 const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -77,7 +78,6 @@ const sp = new THREE.Mesh(new THREE.CylinderGeometry(.07, .22, .9, 24), brass); 
 const hd = new THREE.Mesh(new THREE.TorusGeometry(.38, .06, 12, 28, Math.PI), brass); hd.position.set(-.62, .75, 0); hd.rotation.z = Math.PI / 2; kb.add(hd);
 const knob = new THREE.Mesh(new THREE.SphereGeometry(.08, 16, 12), brass); knob.position.set(0, 1.46, 0); kb.add(knob);
 KP.visible = false;
-const kSteam = makeSteam(mobile ? 3 : 5); SG.add(kSteam);
 const SS = 16, SR = 6, sPos = new Float32Array((SS + 1) * SR * 3), sIdx = [];
 for (let i = 0; i < SS; i++) for (let j = 0; j < SR; j++) { const a = i * SR + j, b = i * SR + (j + 1) % SR, c2 = (i + 1) * SR + j, d2 = (i + 1) * SR + (j + 1) % SR; sIdx.push(a, c2, b, b, c2, d2); }
 const sGeo = new THREE.BufferGeometry(); sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3)); sGeo.setIndex(sIdx);
@@ -102,7 +102,6 @@ const bd = [], MX = new THREE.Matrix4(), Q = new THREE.Quaternion(), EU = new TH
 for (let i = 0; i < BN; i++) { const a = Math.random() * 6.28, r = 2.6 + Math.random() * 4; bd.push({ x: Math.cos(a) * r, y: Math.random() * 10 - 4, z: Math.sin(a) * r * .45 - 1.6, v: .25 + Math.random() * .6, rx: Math.random() * 6, ry: Math.random() * 6, s: .7 + Math.random() * .8 }); }
 SG.add(beans);
 const cupSteam = makeSteam(mobile ? 6 : 9); G.add(cupSteam);
-const mRing = new THREE.Mesh(new THREE.TorusGeometry(1, .008, 8, 64), new THREE.MeshStandardMaterial({ color: 0x8a5a30, roughness: .55, envMap: envA })); mRing.rotation.x = Math.PI / 2; mRing.visible = false; G.add(mRing);
 const rcBlob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); rcBlob.rotation.x = -Math.PI / 2; rcBlob.position.y = -1.3; rcBlob.scale.setScalar(5.2); SG.add(rcBlob);
 const CAMK = [[0, 0, 1.3, 9, .1], [.15, 2.4, 1.5, 7.6, .5], [.45, -1.0, 1.7, 9.4, 1.4], [.7, .4, 1.8, 9.4, 1.4], [1, 0, 6.4, 1.4, 0]];
 
@@ -183,8 +182,6 @@ function frame(now) {
     const p = clamp(cur / STORY, 0, 1), f = sm(clamp((p - .2) / .5, 0, 1)) * .94, top = FL + FH * f, k = (RB + (RT - RB) * f) / RT, gA = sm(clamp((cur - .12) / .55));
     liq.scale.set(k, Math.max(f, .001), k); liq.visible = f > .002; cre.visible = f > .05; cre.position.y = top + .002; cre.scale.set(k, k, 1);
     const enter = sm(clamp((cur - .25) / .45)) * (1 - sm(clamp((cur - 2.2) / .4))), tiltAmt = sm(clamp((cur - .5) / .35)) * (1 - sm(clamp((cur - 2.05) / .3)));
-    key.intensity = 2.6 * (1 + .025 * Math.sin(t * 1.7) + .015 * Math.sin(t * 4.3));
-    if (KP.visible = enter > .01) { knob.getWorldPosition(_p); SG.worldToLocal(_p); kSteam.children.forEach((q) => { const o = q.userData; o.o = (o.o + dt * .22 * sp) % 1; q.position.set(_p.x + Math.sin(o.o * 6 + t) * .12, _p.y + .1 + o.o * 1.3, _p.z); q.scale.setScalar(.3 + o.o * .7); q.material.opacity = Math.sin(o.o * 3.14) * .2 * enter; }); }
     KP.visible = enter > .01; KP.position.set(-1.5, 1.9 + (1 - enter) * 3.6, 0); KP.rotation.z = -(.1 + 1.0 * tiltAmt) + Math.sin(now * .003) * .01 * tiltAmt;
     const flow = f < .93 ? sm(clamp((tiltAmt - .45) / .4, 0, 1)) : 0; pourLvl = flow; stream.visible = flow > .01;
     if (stream.visible) {
@@ -204,7 +201,6 @@ function frame(now) {
     if (artM) { const fn = gA > .002; if (fn !== artFade) { artFade = fn; artM.transparent = fn; artM.needsUpdate = true; } artM.opacity = 1 - gA; artDisc.visible = gA < .999; }
     for (let j = 0; j < BN; j++) { const d = bd[j]; d.y -= d.v * dt * sp; if (d.y < -4) d.y = 6; d.rx += dt * .6 * sp; d.ry += dt * .4 * sp; PV.set(d.x, d.y, d.z); Q.setFromEuler(EU.set(d.rx, d.ry, 0)); MX.compose(PV, Q, SC.set(1, .62, .72).multiplyScalar(d.s)); beans.setMatrixAt(j, MX); }
     beans.instanceMatrix.needsUpdate = true;
-    mRing.visible = cre.visible; if (mRing.visible) { mRing.position.y = top + .003; mRing.scale.setScalar(RT * .985 * k); }
     cupSteam.children.forEach((m) => { const o = m.userData; o.o = (o.o + dt * (.18 + pulse * .3) * sp) % 1; m.position.set(Math.sin(o.o * 6 + t * .4 * (1 + o.o)) * .35, FL + FH * Math.max(f, 1 - gA) + .2 + o.o * 2.4, Math.cos(o.o * 5) * .3); m.scale.setScalar(.5 + o.o * 1.3); m.material.opacity = Math.sin(o.o * 3.14) * .22 * Math.max(clamp((f - .6) * 3, 0, 1), (1 - gA) * 1.1); });
     SG.scale.setScalar(narrow ? .76 : 1); SG.position.y = narrow ? 1.45 : 0;
   }
@@ -296,3 +292,4 @@ $('#open').innerHTML = `<i style="background:${openNow ? '#5fd38a' : '#e0705a'}"
 const chapEl = $('#chap'); let lastChap = -1;
 setInterval(() => { const i = clamp(Math.round(cur), 0, N - 1); if (i !== lastChap) { lastChap = i; chapEl.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b> / ${String(N).padStart(2, '0')} &nbsp; ${CH[i].word}`; } chapEl.style.opacity = scrollY > innerHeight * (N - .4) ? 0 : 1; }, 120);
 const dIn = document.querySelector('#rf input[type=date]'); if (dIn) dIn.min = new Date().toISOString().slice(0, 10);
+window.__WA = WHATSAPP; window.__MENU = MENU; window.__lenis = lenis; // bridge for the interactivity layer
