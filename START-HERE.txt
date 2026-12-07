@@ -1,5 +1,5 @@
 HOW TO SEE THE SITE
-1. Double-click OPEN-ME-thuli.html  (opens in Chrome/Edge/Safari, needs internet only for fonts)
+1. Double-click OPEN-ME-kaapi-atelier.html  (opens in Chrome/Edge/Safari, needs internet only for fonts)
 2. Scroll slowly. Move the mouse. Drag a model to spin it. Click to ripple the coffee.
 
 TO EDIT / PUBLISH (needs Node.js from nodejs.org)

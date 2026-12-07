@@ -1,4 +1,4 @@
-# Thuli Coffee Room
+# Kaapi Atelier
 
 Scroll-driven 3D café site. Three.js + Lenis + Vite. Procedural glass-cup pour story, then four hero models (coffee maker, takeaway cup, mint-tea tray, black-gold reserve cup), each optimised to ~0.5 MB (meshopt + WebP textures).
 

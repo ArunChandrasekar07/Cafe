@@ -6,9 +6,7 @@ body{background:var(--ink);color:var(--milk);font:400 17px/1.55 'Instrument Sans
 a{color:inherit}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block}
 #words{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-#grain{position:fixed;inset:-50%;z-index:4;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:g 1s steps(6) infinite}
-@keyframes g{to{transform:translate(-3%,2%)}}
-#grain::after{content:"";position:fixed;inset:50% 0 0 50%}
+#grain{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
 #ui{position:fixed;inset:0;z-index:3;pointer-events:none}
 .p{position:absolute;top:50%;width:min(34rem,86vw);transform:translateY(calc(-50% + var(--dy,0px)));will-change:transform,opacity}
 .p.L{left:6vw}.p.R{right:6vw;text-align:right}
@@ -33,7 +31,7 @@ a{color:inherit}
 #rf button:hover{background:var(--wa)}
 #rf :focus-visible{outline:2px solid var(--wa);outline-offset:3px}
 @media (max-width:760px){.p{top:auto;bottom:9vh;transform:translateY(var(--dy,0px))}.p.L,.p.R{left:6vw;right:auto;text-align:left}.p.R p{margin-left:0}}
-@media (prefers-reduced-motion:reduce){#grain{animation:none}#items li{animation:none}}
+@media (prefers-reduced-motion:reduce){#items li{animation:none}}
 
 #ml{font:300 clamp(80px,16vw,220px)/1 'Bricolage Grotesque';font-variant-numeric:tabular-nums;letter-spacing:-.05em;color:var(--crema)}#ml small{font-size:.2em;letter-spacing:0;margin-left:.2em;color:var(--mute)}
 
@@ -87,3 +85,20 @@ section,footer{position:relative;z-index:6}
 #foot .big{font:800 31vw/.8 'Bricolage Grotesque';letter-spacing:-.07em;color:var(--crema);margin:8vh 0 3vh -1vw;white-space:nowrap}
 #foot .meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;font-size:15px;color:#a98f72}
 @media (prefers-reduced-motion:reduce){.marq div{animation:none}}
+
+.w{will-change:transform,opacity;backface-visibility:hidden}
+#vig{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#00000066 100%)}
+#prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:30;background:var(--acc);transform:scaleX(0);transform-origin:0 50%;transition:background .5s}
+.skip{position:fixed;left:12px;top:-60px;z-index:100;background:var(--crema);color:#1a0e08;padding:10px 16px;border-radius:99px;transition:top .2s}.skip:focus{top:12px}
+#nav .logo{font:800 21px 'Bricolage Grotesque';letter-spacing:-.03em}#nav .logo i{font:italic 400 1.05em 'Newsreader',serif;margin-left:5px;color:var(--acc);letter-spacing:0;transition:color .5s}
+#snd{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #ffffff40;color:#e9dac4;font-size:17px;transition:.3s}
+#snd.on{background:var(--acc);color:#1a0e08;border-color:var(--acc)}#snd:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wd{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}.wd>span{display:inline-block;transform:translateY(105%);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.p.in .wd>span{transform:none}
+.p p,.p .chips,.p small{transition:opacity .8s .25s,transform .8s .25s}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.rv-in{opacity:1;transform:none}
+.card.rv-in:hover{transition:transform .25s ease,box-shadow .25s}
+#open{display:inline-flex;align-items:center;gap:8px}#open i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 4px #ffffff14}
+body.nogl #gl{display:none}body.nogl #story{height:100vh}body.nogl .p{opacity:1!important}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.wd>span{transform:none;transition:none}}

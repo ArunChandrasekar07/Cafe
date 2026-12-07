@@ -30,8 +30,9 @@ const N = CH.length, STORY = 3; // last procedural chapter index
 
 /* ---------- renderer / scene ---------- */
 const canvas = $('#gl'), mobile = matchMedia('(max-width:760px)').matches;
-const R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-R.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.6 : 2));
+let R; try { R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { document.body.classList.add('nogl'); $('#loader').classList.add('off'); throw e; }
+let dpr = Math.min(devicePixelRatio, mobile ? 1.5 : 2), fpsAcc = 0, fpsN = 0;
+R.setPixelRatio(dpr);
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
 const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(R);
 scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; // for the model chapters
@@ -80,19 +81,23 @@ const sp = new THREE.Mesh(new THREE.CylinderGeometry(.07, .22, .9, 24), brass); 
 const hd = new THREE.Mesh(new THREE.TorusGeometry(.38, .06, 12, 28, Math.PI), brass); hd.position.set(-.62, .75, 0); hd.rotation.z = Math.PI / 2; kb.add(hd);
 const knob = new THREE.Mesh(new THREE.SphereGeometry(.08, 16, 12), brass); knob.position.set(0, 1.46, 0); kb.add(knob);
 KP.visible = false;
-const stream = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshPhysicalMaterial({ color: 0x4a2210, roughness: .08, clearcoat: 1, envMap: envA, emissive: 0x1a0a04 })); stream.frustumCulled = false; SG.add(stream);
+const SS = 16, SR = 6, sPos = new Float32Array((SS + 1) * SR * 3), sIdx = [];
+for (let i = 0; i < SS; i++) for (let j = 0; j < SR; j++) { const a = i * SR + j, b = i * SR + (j + 1) % SR, c2 = (i + 1) * SR + j, d2 = (i + 1) * SR + (j + 1) % SR; sIdx.push(a, c2, b, b, c2, d2); }
+const sGeo = new THREE.BufferGeometry(); sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3)); sGeo.setIndex(sIdx);
+const _p = new THREE.Vector3(), _t = new THREE.Vector3(), _n = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+const stream = new THREE.Mesh(sGeo, new THREE.MeshPhysicalMaterial({ color: 0x4a2210, roughness: .08, clearcoat: 1, envMap: envA, emissive: 0x1a0a04 })); stream.frustumCulled = false; SG.add(stream);
 const SPN = 70, spPos = new Float32Array(SPN * 3), spV = [], spL = new Float32Array(SPN);
 for (let i = 0; i < SPN; i++) { spPos[i * 3 + 1] = -99; spV.push(new THREE.Vector3()); }
 const spGeo = new THREE.BufferGeometry(); spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
 const splash = new THREE.Points(spGeo, new THREE.PointsMaterial({ map: steamTex, size: .12, transparent: true, opacity: .85, depthWrite: false, color: 0xc08a55 })); splash.frustumCulled = false; SG.add(splash);
 let spNext = 0, rippleT = 0;
 const bokeh = new THREE.Group(); scene.add(bokeh);
-for (let i = 0; i < 18; i++) { const b = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamTex, color: 0xffa13a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); b.position.set((Math.random() - .5) * 15, (Math.random() - .5) * 7 + 1, -3 - Math.random() * 3); b.scale.setScalar(1 + Math.random() * 2.4); b.userData = { s: Math.random() * 6 }; bokeh.add(b); }
+for (let i = 0; i < (mobile ? 6 : 10); i++) { const b = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamTex, color: 0xffa13a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); b.position.set((Math.random() - .5) * 15, (Math.random() - .5) * 7 + 1, -3 - Math.random() * 3); b.scale.setScalar(1 + Math.random() * 2.4); b.userData = { s: Math.random() * 6 }; bokeh.add(b); }
 const BN = mobile ? 60 : 95, beans = new THREE.InstancedMesh(new THREE.SphereGeometry(.14, 14, 10), new THREE.MeshStandardMaterial({ color: 0x3a1f12, roughness: .45, metalness: .1, envMap: envA }), BN);
 const bd = [], MX = new THREE.Matrix4(), Q = new THREE.Quaternion(), EU = new THREE.Euler(), PV = new THREE.Vector3(), SC = new THREE.Vector3();
 for (let i = 0; i < BN; i++) { const a = Math.random() * 6.28, r = 2.6 + Math.random() * 4; bd.push({ x: Math.cos(a) * r, y: Math.random() * 10 - 4, z: Math.sin(a) * r * .45 - 1.6, v: .25 + Math.random() * .6, rx: Math.random() * 6, ry: Math.random() * 6, s: .7 + Math.random() * .8 }); }
 SG.add(beans);
-const cupSteam = makeSteam(14); G.add(cupSteam);
+const cupSteam = makeSteam(mobile ? 6 : 9); G.add(cupSteam);
 const CAMK = [[0, 0, 1.3, 9, .1], [.15, 2.4, 1.5, 7.6, .5], [.45, -1.0, 1.9, 9.2, 1.9], [.7, .4, 2.1, 9.2, 1.9], [1, 0, 6.4, 1.4, 0]];
 
 /* ---------- model chapters (4+) ---------- */
@@ -108,7 +113,7 @@ CH.forEach((c, i) => { if (!c.file) return; loader.load((window.__MODELS && wind
   const root = new THREE.Group(); root.add(pivot); scene.add(root); const h = sz.y * k;
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2; blob.position.y = -h / 2 - .35; blob.scale.setScalar(c.size * 1.3); root.add(blob);
-  const steam = c.steam ? makeSteam(12) : null; if (steam) root.add(steam);
+  const steam = c.steam ? makeSteam(mobile ? 5 : 8) : null; if (steam) root.add(steam);
   let drops = null; if (c.file === 'maker') { drops = new THREE.Group(); for (let n = 0; n < 3; n++) drops.add(new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), new THREE.MeshStandardMaterial({ color: 0x2a120a, roughness: .1, metalness: .2, envMap: envA }))); root.add(drops); }
   M[i] = { root, pivot, steam, drops, h, tilt: c.tilt ?? .1 };
 }); });
@@ -117,7 +122,8 @@ CH.forEach((c, i) => { if (!c.file) return; loader.load((window.__MODELS && wind
 const ui = $('#ui'), words = $('#words');
 CH.forEach((c, i) => {
   const d = document.createElement('div'); d.className = `p ${c.side}`;
-  const head = c.ml ? '<div id="ml"><span id="mln">0</span><small>ml</small></div>' : (i === 0 ? `<h1>${c.h}</h1>` : `<h2>${c.h}</h2>`);
+  const split = (t) => t.split(' ').map((w, n) => `<span class="wd"><span style="transition-delay:${n * 70}ms">${w}</span></span>`).join(' ');
+  const head = c.ml ? '<div id="ml"><span id="mln">0</span><small>ml</small></div>' : (i === 0 ? `<h1>${split(c.h)}</h1>` : `<h2>${split(c.h)}</h2>`);
   const chips = c.chips ? `<div class="chips">${c.chips.map(([n, l]) => `<span><b${c.ml && l.startsWith('°') ? ' id="tmp"' : ''}>${n}</b>${l}</span>`).join('')}</div>` : '';
   d.innerHTML = `${head}<p>${c.p}</p>${chips}${c.s ? `<small>${c.s}</small>` : ''}`; ui.appendChild(d); c.el = d;
   const w = document.createElement('div'); w.className = 'w'; w.innerHTML = `<span>${c.word}</span>`; words.appendChild(w); c.wEl = w;
@@ -126,8 +132,8 @@ $('#story').style.height = `${N * 100}vh`;
 const mln = $('#mln'), tmp = $('#tmp');
 
 /* ---------- input ---------- */
-const lenis = new Lenis({ lerp: RM ? 1 : .085 });
-let cur = 0, target = 0, mx = 0, my = 0, spin = 0, spinV = 0, drag = false, lx = 0, pulse = 0, rtS = -1, t = 0;
+const lenis = new Lenis({ lerp: RM ? 1 : .1, wheelMultiplier: .9 });
+let pourLvl = 0, intro = 0, cur = 0, target = 0, mx = 0, my = 0, spin = 0, spinV = 0, drag = false, lx = 0, pulse = 0, rtS = -1, t = 0;
 const cA = new THREE.Color(), cB = new THREE.Color(), cC = new THREE.Color();
 lenis.on('scroll', () => { target = clamp(scrollY / innerHeight, 0, N - 1); });
 addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; if (drag) { spinV = (e.clientX - lx) * .01; spin += spinV; lx = e.clientX; } });
@@ -142,9 +148,11 @@ function frame(now) {
   requestAnimationFrame(frame); lenis.raf(now);
   const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
   if (scrollY > innerHeight * (N + .2)) return;
-  cur += (target - cur) * (RM ? 1 : .09); spinV *= .94; if (!drag) spin += spinV; pulse *= .92;
+  const kd = 1 - Math.exp(-dt * 6.5); cur += (target - cur) * (RM ? 1 : kd); spinV *= Math.pow(.94, dt * 60); if (!drag) spin += spinV; pulse *= .92;
   const asp = innerWidth / innerHeight, narrow = asp < .8, zf = asp < 1 ? 1 + (1 - asp) * .9 : 1, idx = Math.round(cur);
   const sp = RM ? 0 : 1, away = sm(clamp(cur - STORY, 0, 1));
+  intro = Math.min(1, intro + dt * .45); const ie = RM ? 1 : 1 - Math.pow(1 - intro, 3);
+  fpsAcc += dt; fpsN++; if (fpsAcc > 2) { const ms = fpsAcc / fpsN * 1000; if (ms > 26 && dpr > .9) { dpr = Math.max(.9, dpr - .25); R.setPixelRatio(dpr); resize(); } fpsAcc = 0; fpsN = 0; }
 
   /* cup story */
   const OFF = [1.4, -1.4, 1.4, -1.4], oi = Math.floor(clamp(cur, 0, STORY - .001)), ox = OFF[oi] + (OFF[oi + 1] - OFF[oi]) * sm(clamp(cur - oi, 0, 1)) * (cur < STORY ? 1 : 0);
@@ -154,10 +162,13 @@ function frame(now) {
     liq.scale.set(k, Math.max(f, .001), k); liq.visible = f > .002; cre.visible = f > .05; cre.position.y = top + .002; cre.scale.set(k, k, 1);
     const enter = sm(clamp((cur - .25) / .45)) * (1 - sm(clamp((cur - 2.2) / .4))), tiltAmt = sm(clamp((cur - .5) / .35)) * (1 - sm(clamp((cur - 2.05) / .3)));
     KP.visible = enter > .01; KP.position.set(-1.5, 1.9 + (1 - enter) * 3.6, 0); KP.rotation.z = -(.1 + 1.0 * tiltAmt) + Math.sin(now * .003) * .01 * tiltAmt;
-    const flow = f < .93 ? sm(clamp((tiltAmt - .45) / .4, 0, 1)) : 0; stream.visible = flow > .01;
+    const flow = f < .93 ? sm(clamp((tiltAmt - .45) / .4, 0, 1)) : 0; pourLvl = flow; stream.visible = flow > .01;
     if (stream.visible) {
       const tip = KP.position, tg = new THREE.Vector3(0, top - .03, 0), crv = new THREE.QuadraticBezierCurve3(tip.clone().add(new THREE.Vector3(.05, -.04, 0)), new THREE.Vector3(tip.x + .75, tip.y - .1, 0), tg);
-      stream.geometry.dispose(); stream.geometry = new THREE.TubeGeometry(crv, 22, .05 * flow * (1 + .12 * Math.sin(now * .04)), 8, false);
+      const rad = .05 * flow * (1 + .12 * Math.sin(now * .04));
+      for (let i = 0; i <= SS; i++) { const u = i / SS; crv.getPoint(u, _p); crv.getTangent(u, _t); _n.crossVectors(_t, Z).normalize(); const rr = rad * (1 - u * .25);
+        for (let j = 0; j < SR; j++) { const th = j / SR * 6.2832, cs = Math.cos(th) * rr, sn = Math.sin(th) * rr, o = (i * SR + j) * 3; sPos[o] = _p.x + _n.x * cs; sPos[o + 1] = _p.y + _n.y * cs; sPos[o + 2] = _p.z + sn; } }
+      sGeo.attributes.position.needsUpdate = true; sGeo.computeVertexNormals();
       for (let n = 0; n < (flow > .3 ? 2 : 0); n++) { const q = spNext++ % SPN; spPos[q * 3] = (Math.random() - .5) * .15; spPos[q * 3 + 1] = top; spPos[q * 3 + 2] = (Math.random() - .5) * .15; spV[q].set((Math.random() - .5) * 1.2, 1.2 + Math.random() * 1.8, (Math.random() - .5) * 1.2); spL[q] = 1; }
       rippleT += dt; if (flow > .3 && rippleT > .9) { rippleT = 0; rtS = 0; }
     }
@@ -165,7 +176,7 @@ function frame(now) {
     spGeo.attributes.position.needsUpdate = true;
     U.t.value = now / 1000; if (rtS >= 0) { rtS += dt * .9; U.rt.value = rtS * 1.6; if (rtS > 1) { rtS = -1; U.rt.value = 9; } }
     if (mln) mln.textContent = Math.round(f / .94 * 180); if (tmp) tmp.textContent = Math.round(f / .94 * 92);
-    G.rotation.y += ((mx * .7 + p * 1.4 + spin) - G.rotation.y) * .05; G.rotation.x += ((my * .18) - G.rotation.x) * .05; G.scale.setScalar(1 + pulse * .03);
+    const k3 = 1 - Math.exp(-dt * 3.2); G.rotation.y += ((mx * .7 + p * 1.4 + spin) - G.rotation.y) * k3; G.rotation.x += ((my * .18) - G.rotation.x) * k3; G.scale.setScalar(1 + pulse * .03);
     for (let j = 0; j < BN; j++) { const d = bd[j]; d.y -= d.v * dt * sp; if (d.y < -4) d.y = 6; d.rx += dt * .6 * sp; d.ry += dt * .4 * sp; PV.set(d.x, d.y, d.z); Q.setFromEuler(EU.set(d.rx, d.ry, 0)); MX.compose(PV, Q, SC.set(1, .62, .72).multiplyScalar(d.s)); beans.setMatrixAt(j, MX); }
     beans.instanceMatrix.needsUpdate = true;
     cupSteam.children.forEach((m) => { const o = m.userData; o.o = (o.o + dt * (.18 + pulse * .3) * sp) % 1; m.position.set(Math.sin(o.o * 6 + t * .4 * (1 + o.o)) * .35, top + .2 + o.o * 2.4, Math.cos(o.o * 5) * .3); m.scale.setScalar(.5 + o.o * 1.3); m.material.opacity = Math.sin(o.o * 3.14) * .22 * clamp((f - .6) * 3, 0, 1); });
@@ -176,7 +187,7 @@ function frame(now) {
   const pc = clamp(cur / STORY, 0, 1); let i0 = 0; while (i0 < CAMK.length - 2 && pc > CAMK[i0 + 1][0]) i0++;
   const a = CAMK[i0], b = CAMK[i0 + 1], u = sm(clamp((pc - a[0]) / (b[0] - a[0]), 0, 1));
   const px = (a[1] + (b[1] - a[1]) * u) * zf, py = (a[2] + (b[2] - a[2]) * u) * zf, pz = (a[3] + (b[3] - a[3]) * u) * zf, ly = a[4] + (b[4] - a[4]) * u;
-  cam.position.set(px + (0 - px) * away + mx * .6 * away, py + (.4 * zf - py) * away - my * .4 * away, pz + (9 * zf - pz) * away); cam.lookAt(0, ly * (1 - away), 0);
+  cam.position.set(px + (0 - px) * away + mx * .6 * away + (1 - ie) * 1.5, py + (.4 * zf - py) * away - my * .4 * away, pz + (9 * zf - pz) * away + (1 - ie) * 4); cam.lookAt(0, ly * (1 - away), 0);
 
   /* model chapters */
   const spread = narrow ? 0 : clamp(asp * .95, 1.2, 2.2);
@@ -191,19 +202,24 @@ function frame(now) {
     if (m.steam) m.steam.children.forEach((s) => { const o = s.userData; o.o = (o.o + dt * (.16 + pulse * .3) * sp) % 1; s.position.set(Math.sin(o.o * 6 + t + k) * .3, (CH[k].steamY ?? m.h * .5 + .1) + o.o * 2.2, Math.cos(o.o * 5 + k) * .25); s.scale.setScalar(.5 + o.o * 1.3); s.material.opacity = Math.sin(o.o * 3.14) * .26 * clamp(1 - ad * 1.5, 0, 1) * CH[k].steam; });
   });
 
-  const bk = clamp(1 - Math.abs(cur - 1.9) * .7, 0, 1); bokeh.children.forEach((b, i) => { b.material.opacity = .4 * bk * (.55 + .45 * Math.sin(t * .8 + b.userData.s)); b.position.y += Math.sin(t * .3 + b.userData.s) * .0015; });
+  const bk = clamp(1 - Math.abs(cur - 1.9) * .7, 0, 1); bokeh.visible = bk > .02; if (bokeh.visible) bokeh.children.forEach((b, i) => { b.material.opacity = .4 * bk * (.55 + .45 * Math.sin(t * .8 + b.userData.s)); b.position.y += Math.sin(t * .3 + b.userData.s) * .0015; });
 
   /* background + text */
   const j0 = Math.floor(clamp(cur, 0, N - 1)), j1 = Math.min(N - 1, j0 + 1);
   cA.set(CH[j0].bg); cB.set(CH[j1].bg); cC.copy(cA).lerp(cB, cur - j0); document.body.style.background = '#' + cC.getHexString();
   CH.forEach((c, i) => {
-    const d = i - cur, ad = Math.abs(d), o = clamp(1 - ad * 1.7, 0, 1);
-    c.el.style.opacity = o; c.el.style.setProperty('--dy', `${d * 60}px`); c.el.style.pointerEvents = o > .5 ? 'auto' : 'none';
-    c.wEl.style.opacity = clamp(1 - ad, 0, 1) * .11; c.wEl.style.transform = `translateX(${d * -26}vw) scale(${1 + ad * .15})`;
+    const d = i - cur, ad = Math.abs(d), o = clamp(1 - ad * 1.7, 0, 1), vis = ad < 1.05;
+    if (vis !== c.vis) { c.vis = vis; c.wEl.style.display = vis ? '' : 'none'; if (!vis) c.el.style.opacity = 0; }
+    if (!vis) return;
+    c.el.style.opacity = o.toFixed(3); c.el.style.setProperty('--dy', `${(d * 60).toFixed(1)}px`); c.el.style.pointerEvents = o > .5 ? 'auto' : 'none'; c.el.classList.toggle('in', ad < .35);
+    c.wEl.style.opacity = (clamp(1 - ad, 0, 1) * .11).toFixed(3); c.wEl.style.transform = `translate3d(${(d * -26).toFixed(2)}vw,0,0) scale(${(1 + ad * .15).toFixed(3)})`;
   });
+  $('#prog').style.transform = `scaleX(${clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(4)})`;
   document.documentElement.style.setProperty('--acc', ACC[clamp(idx, 0, N - 1)]);
   const yy = scrollY + innerHeight * .4, act = yy >= RS.offsetTop ? 3 : yy >= LU.offsetTop ? 2 : cur >= 3.5 ? 1 : 0;
   if (act !== lastAct) { lastAct = act; NAV.forEach((a, n) => a.classList.toggle('on', n === act)); }
+  if (!SG.visible) pourLvl = 0;
+  if (snd && soundOn) snd.g.gain.setTargetAtTime(pourLvl * .22, snd.ctx.currentTime, .08);
   R.render(scene, cam);
 }
 requestAnimationFrame(frame);
@@ -225,6 +241,27 @@ const LINE = [['Filter kaapi', 'Davara, decoction-forward', 90, '#f2a33a'], ['Co
 const cup = (c) => `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M44 18c-8 10 8 14 0 24M62 14c-8 10 8 16 0 28M80 18c-8 10 8 14 0 24" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/><path d="M22 52h72v22c0 18-14 30-36 30S22 92 22 74z" fill="#fff"/><path d="M94 58h8a10 10 0 010 24h-10" fill="none" stroke="#fff" stroke-width="7"/><ellipse cx="58" cy="52" rx="36" ry="7" fill="${c}" stroke="#fff" stroke-width="3"/><ellipse cx="58" cy="52" rx="26" ry="4" fill="#4a2210"/></svg>`;
 $('#cards').innerHTML = LINE.map(([n, d, p, c]) => `<article class="card" style="--c:${c}">${cup(c)}<h3>${n}</h3><p>${d}</p><div><b>₹${p}</b><button data-i="${n}">Order</button></div></article>`).join('');
 document.querySelectorAll('.card').forEach((c) => { c.addEventListener('pointermove', (e) => { const r = c.getBoundingClientRect(); c.style.transform = `perspective(700px) rotateY(${((e.clientX - r.left) / r.width - .5) * 14}deg) rotateX(${-((e.clientY - r.top) / r.height - .5) * 14}deg) translateY(-8px)`; }); c.addEventListener('pointerleave', () => { c.style.transform = ''; }); });
-$('#cards').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Hi Thuli, I would like to order: ' + b.dataset.i)}`, '_blank'); });
-$('#nl').addEventListener('submit', (e) => { e.preventDefault(); location.href = `mailto:hello@thuli.coffee?subject=Add me to the list&body=${encodeURIComponent($('#nl input').value)}`; });
-$('#rf').addEventListener('submit', (e) => { e.preventDefault(); const f = new FormData(e.target); open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hi Thuli, I'd like to book a table. Name: ${f.get('n')}, date: ${f.get('d')}, guests: ${f.get('g')}.`)}`, '_blank'); });
+$('#cards').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Hi Kaapi Atelier, I would like to order: ' + b.dataset.i)}`, '_blank'); });
+$('#nl').addEventListener('submit', (e) => { e.preventDefault(); location.href = `mailto:hello@kaapiatelier.com?subject=Add me to the list&body=${encodeURIComponent($('#nl input').value)}`; });
+$('#rf').addEventListener('submit', (e) => { e.preventDefault(); const f = new FormData(e.target); open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hi Kaapi Atelier, I'd like to book a table. Name: ${f.get('n')}, date: ${f.get('d')}, guests: ${f.get('g')}.`)}`, '_blank'); });
+
+/* ---------- sound (procedural, off by default) ---------- */
+let snd = null, soundOn = false;
+function initSound() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)(), len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = .7;
+  const g = ctx.createGain(); g.gain.value = 0; src.connect(bp); bp.connect(g); g.connect(ctx.destination); src.start();
+  const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = 110; og.gain.value = .012; o.connect(og); og.connect(ctx.destination); o.start();
+  snd = { ctx, g, tick() { const o2 = ctx.createOscillator(), gg = ctx.createGain(); o2.frequency.value = 900; gg.gain.setValueAtTime(.04, ctx.currentTime); gg.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + .12); o2.connect(gg); gg.connect(ctx.destination); o2.start(); o2.stop(ctx.currentTime + .13); } };
+}
+$('#snd').addEventListener('click', (e) => { if (!snd) initSound(); soundOn = !soundOn; snd.ctx[soundOn ? 'resume' : 'suspend'](); e.currentTarget.setAttribute('aria-pressed', soundOn); e.currentTarget.classList.toggle('on', soundOn); if (soundOn) snd.tick(); });
+document.addEventListener('pointerover', (e) => { if (soundOn && e.target.closest && e.target.closest('.card,#items li')) snd.tick(); });
+
+/* ---------- reveal on scroll + open-now badge ---------- */
+const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('rv-in'); io.unobserve(x.target); } }), { threshold: .12 });
+document.querySelectorAll('#lineup h2,#lineup .sub,.card,#tale p,#menu h2,.tabs,#reserve h2,#reserve .sub,#rf,#foot h3,#nl').forEach((el) => { el.classList.add('rv'); io.observe(el); });
+document.querySelectorAll('.card').forEach((c, i) => { c.style.transitionDelay = `${i * 70}ms`; });
+const hr = +new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', hour12: false }) % 24, openNow = hr >= 7 && hr < 22;
+$('#open').innerHTML = `<i style="background:${openNow ? '#5fd38a' : '#e0705a'}"></i>${openNow ? 'Open now, until 10 pm' : 'Closed now, opens 7 am'}`;
