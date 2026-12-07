@@ -156,7 +156,7 @@ function frame(now) {
 
   /* cup story */
   const OFF = [1.4, -1.4, 1.4, -1.4], oi = Math.floor(clamp(cur, 0, STORY - .001)), ox = OFF[oi] + (OFF[oi + 1] - OFF[oi]) * sm(clamp(cur - oi));
-  SG.visible = cur < STORY + 1.3; SG.position.x = (narrow ? 0 : ox * (1 - away)) - away * 16;
+  SG.visible = cur < STORY + 1.3; SG.position.x = (narrow ? 0 : ox * (1 - away)) - away * 12;
   if (SG.visible) {
     const p = clamp(cur / STORY, 0, 1), f = sm(clamp((p - .2) / .5, 0, 1)) * .94, top = -.95 + 1.9 * f, k = (.8 + .16 * f) / .96;
     liq.scale.set(k, Math.max(f, .001), k); liq.visible = f > .002; cre.visible = f > .05; cre.position.y = top + .002; cre.scale.set(k, k, 1);
@@ -194,7 +194,7 @@ function frame(now) {
   M.forEach((m, k) => {
     if (!m) return; const d = k - cur, ad = Math.abs(d); m.root.visible = ad < 1.4; if (!m.root.visible) return;
     const side = CH[k].side === 'L' ? 1 : -1;
-    m.root.position.set(side * spread + d * 11, (narrow ? .95 : 0) + Math.sin(t * .8 + k) * .07, -ad * 4);
+    m.root.position.set(side * spread + d * 7.5, (narrow ? .95 : 0) + Math.sin(t * .8 + k) * .07, -ad * 4);
     const front = CH[k].file === 'maker';
     m.pivot.rotation.set(m.tilt + my * .2, d * 1.6 + (front ? Math.sin(t * .35) * .5 : t * .28 * sp) + mx * .5 + (k === idx ? spin : 0), 0);
     if (m.drops) { m.drops.rotation.copy(m.pivot.rotation); m.drops.children.forEach((q, n) => { const u = (t * 1.1 + n / 3) % 1; q.position.set(0, .42 - u * u * .25, .1); q.scale.set(.03, .045, .03).multiplyScalar(1 - u * .4); }); }
