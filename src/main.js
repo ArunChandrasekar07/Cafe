@@ -57,11 +57,7 @@ const makeSteam = (n) => { const g = new THREE.Group(); for (let i = 0; i < n; i
 /* ---------- the cup story (chapters 0-3) ---------- */
 const SG = new THREE.Group(); scene.add(SG);
 const G = new THREE.Group(); SG.add(G);
-const metal = new THREE.MeshStandardMaterial({ color: 0xcfd3d6, metalness: .95, roughness: .25, envMap: envA });
-const sauc = new THREE.Mesh(new THREE.CylinderGeometry(2, 1.7, .18, 64), metal); sauc.position.y = -1.1; G.add(sauc);
-const lip = new THREE.Mesh(new THREE.TorusGeometry(2, .06, 16, 64), metal); lip.rotation.x = Math.PI / 2; lip.position.y = -1.02; G.add(lip);
-const glassM = new THREE.Mesh(new THREE.CylinderGeometry(1, .82, 2.05, 64, 1, true), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .14, roughness: .04, metalness: .2, side: THREE.DoubleSide, depthWrite: false, envMap: envA, envMapIntensity: 2 })); G.add(glassM);
-const rimR = new THREE.Mesh(new THREE.TorusGeometry(1, .02, 12, 64), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .5, roughness: .1, envMap: envA })); rimR.rotation.x = Math.PI / 2; rimR.position.y = 1.02; G.add(rimR);
+let FL = -.95, FH = 1.9, RT = .96, RB = .8, artM = null, artDisc = null, artFade = false; // liquid geometry, fitted to the real cup once it loads
 const lg = new THREE.CylinderGeometry(.96, .8, 1.9, 64); lg.translate(0, .95, 0);
 const liq = new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ color: 0x4a2210, roughness: .25, metalness: .1, envMap: envA })); liq.position.y = -.95; G.add(liq);
 const U = { t: { value: 0 }, rt: { value: 9 } };
@@ -105,10 +101,8 @@ const bd = [], MX = new THREE.Matrix4(), Q = new THREE.Quaternion(), EU = new TH
 for (let i = 0; i < BN; i++) { const a = Math.random() * 6.28, r = 2.6 + Math.random() * 4; bd.push({ x: Math.cos(a) * r, y: Math.random() * 10 - 4, z: Math.sin(a) * r * .45 - 1.6, v: .25 + Math.random() * .6, rx: Math.random() * 6, ry: Math.random() * 6, s: .7 + Math.random() * .8 }); }
 SG.add(beans);
 const cupSteam = makeSteam(mobile ? 6 : 9); G.add(cupSteam);
-/* the real latte-art cup greets you first, then hands over to the glass for the pour */
-const RC = new THREE.Group(); SG.add(RC); let rcPivot = null, rcMats = [], rcSteam = makeSteam(mobile ? 5 : 8), rcFade = false; RC.add(rcSteam);
-const rcBlob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); rcBlob.rotation.x = -Math.PI / 2; rcBlob.position.y = -1.3; rcBlob.scale.setScalar(5.2); RC.add(rcBlob);
-const CAMK = [[0, 0, 1.3, 9, .1], [.15, 2.4, 1.5, 7.6, .5], [.45, -1.0, 1.9, 9.2, 1.9], [.7, .4, 2.1, 9.2, 1.9], [1, 0, 6.4, 1.4, 0]];
+const rcBlob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); rcBlob.rotation.x = -Math.PI / 2; rcBlob.position.y = -1.3; rcBlob.scale.setScalar(5.2); SG.add(rcBlob);
+const CAMK = [[0, 0, 1.3, 9, .1], [.15, 2.4, 1.5, 7.6, .5], [.45, -1.0, 1.7, 9.4, 1.4], [.7, .4, 1.8, 9.4, 1.4], [1, 0, 6.4, 1.4, 0]];
 
 /* ---------- model chapters (4+) ---------- */
 const mgr = new THREE.LoadingManager();
@@ -116,10 +110,20 @@ mgr.onProgress = (_, a, b) => { const p = Math.round(a / b * 100); $('#pct').tex
 mgr.onLoad = () => setTimeout(() => $('#loader').classList.add('off'), 350);
 const loader = new GLTFLoader(mgr); loader.setMeshoptDecoder(MeshoptDecoder);
 const M = CH.map(() => null);
-loader.load((window.__MODELS && window.__MODELS.latte) || './models/latte.glb', (g) => {
-  const obj = g.scene, box = new THREE.Box3().setFromObject(obj), sz = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3()), k = 4.1 / Math.max(sz.x, sz.z);
-  obj.position.sub(ctr); obj.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; if (o.material) { o.material.envMapIntensity = 1.1; rcMats.push(o.material); } } });
-  rcPivot = new THREE.Group(); rcPivot.add(obj); rcPivot.scale.setScalar(k); rcPivot.position.y = -1.19 + sz.y * k / 2; RC.add(rcPivot);
+loader.load((window.__MODELS && window.__MODELS.cup) || './models/cup.glb', (g) => {
+  const obj = g.scene; let cup, art;
+  obj.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = 1.1; if (o.name.startsWith('Cylinder003')) cup = o; if (o.name.startsWith('Cylinder005')) art = o; } });
+  const b0 = new THREE.Box3().setFromObject(obj), s0 = b0.getSize(new THREE.Vector3()), c0 = b0.getCenter(new THREE.Vector3()), kk = 4.2 / Math.max(s0.x, s0.z);
+  const pivot = new THREE.Group(); pivot.add(obj); obj.position.set(-c0.x, -b0.min.y, -c0.z); pivot.scale.setScalar(kk); pivot.position.y = -1.19; pivot.updateMatrixWorld(true);
+  /* measure the real cup's inside so the coffee fits exactly */
+  const cb = new THREE.Box3().setFromObject(cup), ab = new THREE.Box3().setFromObject(art), cx = (cb.min.x + cb.max.x) / 2, cz = (cb.min.z + cb.max.z) / 2, rc = new THREE.Raycaster(), side = cup.material.side; cup.material.side = THREE.DoubleSide;
+  rc.set(new THREE.Vector3(cx, cb.max.y + 1, cz), new THREE.Vector3(0, -1, 0)); const down = rc.intersectObject(cup, false)[0], floorY = down ? down.point.y : cb.min.y + (cb.max.y - cb.min.y) * .3, topY = (ab.min.y + ab.max.y) / 2;
+  const wall = (y) => { const h = []; [[0, 0, 1], [0, 0, -1], [-1, 0, 0]].forEach((d) => { rc.set(new THREE.Vector3(cx, y, cz), new THREE.Vector3(...d)); const r = rc.intersectObject(cup, false)[0]; if (r) h.push(r.distance); }); return h.length ? Math.min(...h) : null; };
+  const rTop = wall(topY - .02) ?? (ab.max.x - ab.min.x) / 2, rBot = wall(floorY + (topY - floorY) * .08) ?? rTop * .55; cup.material.side = side;
+  FL = floorY + .01; FH = (topY - FL) / .94; RT = rTop; RB = Math.min(rBot, rTop * .9);
+  liq.geometry.dispose(); liq.geometry = new THREE.CylinderGeometry(RT * .985, RB * .985, FH, 64); liq.geometry.translate(0, FH / 2, 0); liq.position.y = FL;
+  cre.geometry.dispose(); cre.geometry = new THREE.CircleGeometry(RT * .985, 64);
+  artDisc = art; artM = art.material; G.add(pivot);
 });
 CH.forEach((c, i) => { if (!c.file) return; loader.load((window.__MODELS && window.__MODELS[c.file]) || `./models/${c.file}.glb`, (g) => {
   const obj = g.scene, box = new THREE.Box3().setFromObject(obj), sz = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3()), k = c.size / Math.max(sz.x, sz.y, sz.z);
@@ -174,7 +178,7 @@ function frame(now) {
   const OFF = [1.4, -1.4, 1.4, -1.4], oi = Math.floor(clamp(cur, 0, STORY - .001)), ox = OFF[oi] + (OFF[oi + 1] - OFF[oi]) * sm(clamp(cur - oi, 0, 1));
   SG.visible = cur < STORY + 1.3; SG.position.x = (narrow ? 0 : ox * (1 - away)) - away * 16;
   if (SG.visible) {
-    const p = clamp(cur / STORY, 0, 1), f = sm(clamp((p - .2) / .5, 0, 1)) * .94, top = -.95 + 1.9 * f, k = (.8 + .16 * f) / .96;
+    const p = clamp(cur / STORY, 0, 1), f = sm(clamp((p - .2) / .5, 0, 1)) * .94, top = FL + FH * f, k = (RB + (RT - RB) * f) / RT, gA = sm(clamp((cur - .12) / .55));
     liq.scale.set(k, Math.max(f, .001), k); liq.visible = f > .002; cre.visible = f > .05; cre.position.y = top + .002; cre.scale.set(k, k, 1);
     const enter = sm(clamp((cur - .25) / .45)) * (1 - sm(clamp((cur - 2.2) / .4))), tiltAmt = sm(clamp((cur - .5) / .35)) * (1 - sm(clamp((cur - 2.05) / .3)));
     KP.visible = enter > .01; KP.position.set(-1.5, 1.9 + (1 - enter) * 3.6, 0); KP.rotation.z = -(.1 + 1.0 * tiltAmt) + Math.sin(now * .003) * .01 * tiltAmt;
@@ -192,18 +196,11 @@ function frame(now) {
     spGeo.attributes.position.needsUpdate = true;
     U.t.value = now / 1000; if (rtS >= 0) { rtS += dt * .9; U.rt.value = rtS * 1.6; if (rtS > 1) { rtS = -1; U.rt.value = 9; } }
     if (mln) mln.textContent = Math.round(f / .94 * 180); if (tmp) tmp.textContent = Math.round(f / .94 * 92);
-    const k3 = 1 - Math.exp(-dt * 3.2); G.rotation.y += ((mx * .7 + p * 1.4 + spin) - G.rotation.y) * k3; G.rotation.x += ((my * .18) - G.rotation.x) * k3; G.scale.setScalar(1 + pulse * .03);
-    const gA = sm(clamp((cur - .12) / .55)), fadeNow = gA > .002;
-    if (rcPivot) {
-      RC.visible = gA < .999; rcPivot.rotation.set(.4 + my * .1, G.rotation.y + t * .2 * sp, 0); RC.position.y = gA * .9; RC.scale.setScalar(1 - gA * .12);
-      if (fadeNow !== rcFade) { rcFade = fadeNow; rcMats.forEach((m) => { m.transparent = fadeNow; m.needsUpdate = true; }); }
-      if (fadeNow) rcMats.forEach((m) => { m.opacity = 1 - gA; });
-      rcSteam.children.forEach((q) => { const o = q.userData; o.o = (o.o + dt * .16 * sp) % 1; q.position.set(Math.sin(o.o * 6 + t) * .3, .3 + o.o * 2.2, Math.cos(o.o * 5) * .25 + .2); q.scale.setScalar(.5 + o.o * 1.2); q.material.opacity = Math.sin(o.o * 3.14) * .24 * (1 - gA); });
-    }
-    const gv = gA > .01; sauc.visible = lip.visible = glassM.visible = rimR.visible = gv; if (gv) { metal.transparent = gA < .998; metal.opacity = gA; glassM.material.opacity = .14 * gA; rimR.material.opacity = .5 * gA; }
+    const k3 = 1 - Math.exp(-dt * 3.2); G.rotation.y += ((mx * .7 + p * 1.4 + spin) - G.rotation.y) * k3; G.rotation.x += ((my * .18 + .3 * (1 - gA)) - G.rotation.x) * k3; G.scale.setScalar(1 + pulse * .03);
+    if (artM) { const fn = gA > .002; if (fn !== artFade) { artFade = fn; artM.transparent = fn; artM.needsUpdate = true; } artM.opacity = 1 - gA; artDisc.visible = gA < .999; }
     for (let j = 0; j < BN; j++) { const d = bd[j]; d.y -= d.v * dt * sp; if (d.y < -4) d.y = 6; d.rx += dt * .6 * sp; d.ry += dt * .4 * sp; PV.set(d.x, d.y, d.z); Q.setFromEuler(EU.set(d.rx, d.ry, 0)); MX.compose(PV, Q, SC.set(1, .62, .72).multiplyScalar(d.s)); beans.setMatrixAt(j, MX); }
     beans.instanceMatrix.needsUpdate = true;
-    cupSteam.children.forEach((m) => { const o = m.userData; o.o = (o.o + dt * (.18 + pulse * .3) * sp) % 1; m.position.set(Math.sin(o.o * 6 + t * .4 * (1 + o.o)) * .35, top + .2 + o.o * 2.4, Math.cos(o.o * 5) * .3); m.scale.setScalar(.5 + o.o * 1.3); m.material.opacity = Math.sin(o.o * 3.14) * .22 * clamp((f - .6) * 3, 0, 1); });
+    cupSteam.children.forEach((m) => { const o = m.userData; o.o = (o.o + dt * (.18 + pulse * .3) * sp) % 1; m.position.set(Math.sin(o.o * 6 + t * .4 * (1 + o.o)) * .35, FL + FH * Math.max(f, 1 - gA) + .2 + o.o * 2.4, Math.cos(o.o * 5) * .3); m.scale.setScalar(.5 + o.o * 1.3); m.material.opacity = Math.sin(o.o * 3.14) * .22 * Math.max(clamp((f - .6) * 3, 0, 1), (1 - gA) * 1.1); });
     SG.scale.setScalar(narrow ? .76 : 1); SG.position.y = narrow ? 1.45 : 0;
   }
 
