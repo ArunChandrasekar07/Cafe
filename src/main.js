@@ -31,7 +31,7 @@ const N = CH.length, STORY = 3; // last procedural chapter index
 /* ---------- renderer / scene ---------- */
 const canvas = $('#gl'), mobile = matchMedia('(max-width:760px)').matches;
 let R; try { R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { document.body.classList.add('nogl'); $('#loader').classList.add('off'); throw e; }
-let dpr = Math.min(devicePixelRatio, mobile ? 1.25 : 2), fpsAcc = 0, fpsN = 0;
+let dpr = Math.min(devicePixelRatio, mobile ? 1.5 : 2), fpsAcc = 0, fpsN = 0;
 R.setPixelRatio(dpr);
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
 const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(R);
@@ -93,7 +93,7 @@ const splash = new THREE.Points(spGeo, new THREE.PointsMaterial({ map: steamTex,
 let spNext = 0, rippleT = 0;
 const bokeh = new THREE.Group(); scene.add(bokeh);
 for (let i = 0; i < (mobile ? 6 : 10); i++) { const b = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamTex, color: 0xffa13a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); b.position.set((Math.random() - .5) * 15, (Math.random() - .5) * 7 + 1, -3 - Math.random() * 3); b.scale.setScalar(1 + Math.random() * 2.4); b.userData = { s: Math.random() * 6 }; bokeh.add(b); }
-const BN = mobile ? 42 : 95, beans = new THREE.InstancedMesh(new THREE.SphereGeometry(.14, 14, 10), new THREE.MeshStandardMaterial({ color: 0x3a1f12, roughness: .45, metalness: .1, envMap: envA }), BN);
+const BN = mobile ? 60 : 95, beans = new THREE.InstancedMesh(new THREE.SphereGeometry(.14, 14, 10), new THREE.MeshStandardMaterial({ color: 0x3a1f12, roughness: .45, metalness: .1, envMap: envA }), BN);
 const bd = [], MX = new THREE.Matrix4(), Q = new THREE.Quaternion(), EU = new THREE.Euler(), PV = new THREE.Vector3(), SC = new THREE.Vector3();
 for (let i = 0; i < BN; i++) { const a = Math.random() * 6.28, r = 2.6 + Math.random() * 4; bd.push({ x: Math.cos(a) * r, y: Math.random() * 10 - 4, z: Math.sin(a) * r * .45 - 1.6, v: .25 + Math.random() * .6, rx: Math.random() * 6, ry: Math.random() * 6, s: .7 + Math.random() * .8 }); }
 SG.add(beans);
@@ -128,20 +128,18 @@ CH.forEach((c, i) => {
   d.innerHTML = `${head}<p>${c.p}</p>${chips}${c.s ? `<small>${c.s}</small>` : ''}`; ui.appendChild(d); c.el = d;
   const w = document.createElement('div'); w.className = 'w'; w.innerHTML = `<span>${c.word}</span>`; words.appendChild(w); c.wEl = w;
 });
+$('#story').style.height = `${N * 100}vh`;
 const mln = $('#mln'), tmp = $('#tmp');
 
 /* ---------- input ---------- */
 const lenis = new Lenis({ lerp: RM ? 1 : .1, wheelMultiplier: .9 });
 let pourLvl = 0, intro = 0, cur = 0, target = 0, mx = 0, my = 0, spin = 0, spinV = 0, drag = false, lx = 0, pulse = 0, rtS = -1, t = 0;
 const cA = new THREE.Color(), cB = new THREE.Color(), cC = new THREE.Color();
-let VH = innerHeight, lastW = innerWidth;
-const setStory = () => { $('#story').style.height = `${N * VH}px`; };
-setStory(); // chapter length is fixed in px so the collapsing mobile address bar never shifts the scene
-lenis.on('scroll', () => { target = clamp(scrollY / VH, 0, N - 1); });
+lenis.on('scroll', () => { target = clamp(scrollY / innerHeight, 0, N - 1); });
 addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; if (drag) { spinV = (e.clientX - lx) * .01; spin += spinV; lx = e.clientX; } });
-addEventListener('pointerdown', (e) => { if (e.target.closest('a,button,input,select,form,nav,#menu')) return; drag = e.pointerType !== 'touch'; lx = e.clientX; pulse = 1; if (cur < STORY + .5) rtS = 0; });
-addEventListener('pointerup', () => { drag = false; }); addEventListener('pointercancel', () => { drag = false; });
-function resize() { if (Math.abs(innerWidth - lastW) > 40) { VH = innerHeight; lastW = innerWidth; } else VH = Math.max(VH, innerHeight); setStory(); R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('pointerdown', (e) => { if (e.target.closest('a,button,input,select,form,nav,#menu')) return; drag = true; lx = e.clientX; pulse = 1; if (cur < STORY + .5) rtS = 0; });
+addEventListener('pointerup', () => { drag = false; });
+function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
 /* ---------- loop ---------- */
@@ -149,7 +147,7 @@ let last = performance.now(), lastAct = -1; const LU = $('#lineup'), RS = $('#re
 function frame(now) {
   requestAnimationFrame(frame); lenis.raf(now);
   const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
-  if (scrollY > VH * (N + .2)) return;
+  if (scrollY > innerHeight * (N + .2)) return;
   const kd = 1 - Math.exp(-dt * 6.5); cur += (target - cur) * (RM ? 1 : kd); spinV *= Math.pow(.94, dt * 60); if (!drag) spin += spinV; pulse *= .92;
   const asp = innerWidth / innerHeight, narrow = asp < .8, zf = asp < 1 ? 1 + (1 - asp) * .9 : 1, idx = Math.round(cur);
   const sp = RM ? 0 : 1, away = sm(clamp(cur - STORY, 0, 1));
@@ -157,8 +155,8 @@ function frame(now) {
   fpsAcc += dt; fpsN++; if (fpsAcc > 2) { const ms = fpsAcc / fpsN * 1000; if (ms > 26 && dpr > .9) { dpr = Math.max(.9, dpr - .25); R.setPixelRatio(dpr); resize(); } fpsAcc = 0; fpsN = 0; }
 
   /* cup story */
-  const OFF = [1.4, -1.4, 1.4, -1.4], oi = Math.floor(clamp(cur, 0, STORY - .001)), ox = OFF[oi] + (OFF[oi + 1] - OFF[oi]) * sm(clamp(cur - oi));
-  SG.visible = cur < STORY + 1.3; SG.position.x = (narrow ? 0 : ox * (1 - away)) - away * 12;
+  const OFF = [1.4, -1.4, 1.4, -1.4], oi = Math.floor(clamp(cur, 0, STORY - .001)), ox = OFF[oi] + (OFF[oi + 1] - OFF[oi]) * sm(clamp(cur - oi, 0, 1));
+  SG.visible = cur < STORY + 1.3; SG.position.x = (narrow ? 0 : ox * (1 - away)) - away * 16;
   if (SG.visible) {
     const p = clamp(cur / STORY, 0, 1), f = sm(clamp((p - .2) / .5, 0, 1)) * .94, top = -.95 + 1.9 * f, k = (.8 + .16 * f) / .96;
     liq.scale.set(k, Math.max(f, .001), k); liq.visible = f > .002; cre.visible = f > .05; cre.position.y = top + .002; cre.scale.set(k, k, 1);
@@ -182,7 +180,7 @@ function frame(now) {
     for (let j = 0; j < BN; j++) { const d = bd[j]; d.y -= d.v * dt * sp; if (d.y < -4) d.y = 6; d.rx += dt * .6 * sp; d.ry += dt * .4 * sp; PV.set(d.x, d.y, d.z); Q.setFromEuler(EU.set(d.rx, d.ry, 0)); MX.compose(PV, Q, SC.set(1, .62, .72).multiplyScalar(d.s)); beans.setMatrixAt(j, MX); }
     beans.instanceMatrix.needsUpdate = true;
     cupSteam.children.forEach((m) => { const o = m.userData; o.o = (o.o + dt * (.18 + pulse * .3) * sp) % 1; m.position.set(Math.sin(o.o * 6 + t * .4 * (1 + o.o)) * .35, top + .2 + o.o * 2.4, Math.cos(o.o * 5) * .3); m.scale.setScalar(.5 + o.o * 1.3); m.material.opacity = Math.sin(o.o * 3.14) * .22 * clamp((f - .6) * 3, 0, 1); });
-    SG.scale.setScalar(narrow ? .76 : 1); SG.position.y = narrow ? 1.45 : 0;
+    SG.scale.setScalar(narrow ? .72 : 1); SG.position.y = narrow ? .9 : 0;
   }
 
   /* camera: orbit path through the story, then settle into the model view */
@@ -196,15 +194,15 @@ function frame(now) {
   M.forEach((m, k) => {
     if (!m) return; const d = k - cur, ad = Math.abs(d); m.root.visible = ad < 1.4; if (!m.root.visible) return;
     const side = CH[k].side === 'L' ? 1 : -1;
-    m.root.position.set(side * spread + d * 7.5, (narrow ? 1.2 : 0) + Math.sin(t * .8 + k) * .07, -ad * 4);
+    m.root.position.set(side * spread + d * 11, (narrow ? .95 : 0) + Math.sin(t * .8 + k) * .07, -ad * 4);
     const front = CH[k].file === 'maker';
     m.pivot.rotation.set(m.tilt + my * .2, d * 1.6 + (front ? Math.sin(t * .35) * .5 : t * .28 * sp) + mx * .5 + (k === idx ? spin : 0), 0);
     if (m.drops) { m.drops.rotation.copy(m.pivot.rotation); m.drops.children.forEach((q, n) => { const u = (t * 1.1 + n / 3) % 1; q.position.set(0, .42 - u * u * .25, .1); q.scale.set(.03, .045, .03).multiplyScalar(1 - u * .4); }); }
-    m.root.scale.setScalar((narrow ? .74 : 1) * (1 - Math.min(ad, 1) * .3) * (1 + (k === idx ? pulse * .05 : 0)));
+    m.root.scale.setScalar((narrow ? .62 : 1) * (1 - Math.min(ad, 1) * .3) * (1 + (k === idx ? pulse * .05 : 0)));
     if (m.steam) m.steam.children.forEach((s) => { const o = s.userData; o.o = (o.o + dt * (.16 + pulse * .3) * sp) % 1; s.position.set(Math.sin(o.o * 6 + t + k) * .3, (CH[k].steamY ?? m.h * .5 + .1) + o.o * 2.2, Math.cos(o.o * 5 + k) * .25); s.scale.setScalar(.5 + o.o * 1.3); s.material.opacity = Math.sin(o.o * 3.14) * .26 * clamp(1 - ad * 1.5, 0, 1) * CH[k].steam; });
   });
 
-  const bk = clamp(1 - Math.abs(cur - 1.9) * .7, 0, 1); bokeh.visible = !mobile && bk > .02; if (bokeh.visible) bokeh.children.forEach((b, i) => { b.material.opacity = .4 * bk * (.55 + .45 * Math.sin(t * .8 + b.userData.s)); b.position.y += Math.sin(t * .3 + b.userData.s) * .0015; });
+  const bk = clamp(1 - Math.abs(cur - 1.9) * .7, 0, 1); bokeh.visible = bk > .02; if (bokeh.visible) bokeh.children.forEach((b, i) => { b.material.opacity = .4 * bk * (.55 + .45 * Math.sin(t * .8 + b.userData.s)); b.position.y += Math.sin(t * .3 + b.userData.s) * .0015; });
 
   /* background + text */
   const j0 = Math.floor(clamp(cur, 0, N - 1)), j1 = Math.min(N - 1, j0 + 1);
@@ -237,7 +235,7 @@ const tabs = $('.tabs'), items = $('#items');
 function show(k) { items.innerHTML = MENU[k].map(([n, d, p], i) => `<li style="animation-delay:${i * 60}ms">${n}<span>${d}</span>&nbsp;₹${p}</li>`).join(''); tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.k === k)); }
 Object.keys(MENU).forEach((k) => { const b = document.createElement('button'); b.textContent = k; b.dataset.k = k; b.role = 'tab'; b.onclick = () => show(k); tabs.appendChild(b); });
 show('Coffee');
-document.querySelectorAll('#nav [data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const g = a.dataset.go; lenis.scrollTo(/^\d+$/.test(g) ? +g * VH : g, { duration: 1.6 }); }));
+document.querySelectorAll('#nav [data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const g = a.dataset.go; lenis.scrollTo(/^\d+$/.test(g) ? +g * innerHeight : g, { duration: 1.6 }); }));
 /* line-up cards */
 const LINE = [['Filter kaapi', 'Davara, decoction-forward', 90, '#f2a33a'], ['Cold brew', 'Jaggery, 18 hours steeped', 160, '#5aa0d8'], ['Cardamom latte', 'Fresh-ground pods', 170, '#7fb069'], ['Mint tea', 'Terrace leaves', 110, '#3fae86'], ['Cappuccino', 'Leaf art, silk milk', 150, '#d0704a'], ['Coorg pour-over', 'Single estate', 190, '#8e63c4']];
 const cup = (c) => `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M44 18c-8 10 8 14 0 24M62 14c-8 10 8 16 0 28M80 18c-8 10 8 14 0 24" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/><path d="M22 52h72v22c0 18-14 30-36 30S22 92 22 74z" fill="#fff"/><path d="M94 58h8a10 10 0 010 24h-10" fill="none" stroke="#fff" stroke-width="7"/><ellipse cx="58" cy="52" rx="36" ry="7" fill="${c}" stroke="#fff" stroke-width="3"/><ellipse cx="58" cy="52" rx="26" ry="4" fill="#4a2210"/></svg>`;
