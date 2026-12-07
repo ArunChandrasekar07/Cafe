@@ -57,7 +57,7 @@ const makeSteam = (n) => { const g = new THREE.Group(); for (let i = 0; i < n; i
 /* ---------- the cup story (chapters 0-3) ---------- */
 const SG = new THREE.Group(); scene.add(SG);
 const G = new THREE.Group(); SG.add(G);
-let LAND = null, FL = -.95, FH = 1.9, RT = .96, RB = .8, artM = null, artDisc = null, artFade = false; // liquid geometry, fitted to the real cup once it loads
+let FL = -.95, FH = 1.9, RT = .96, RB = .8, artM = null, artDisc = null, artFade = false; // liquid geometry, fitted to the real cup once it loads
 const lg = new THREE.CylinderGeometry(.96, .8, 1.9, 64); lg.translate(0, .95, 0);
 const liq = new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ color: 0x4a2210, roughness: .25, metalness: .1, envMap: envA })); liq.position.y = -.95; G.add(liq);
 const U = { t: { value: 0 }, rt: { value: 9 } };
@@ -102,9 +102,6 @@ const bd = [], MX = new THREE.Matrix4(), Q = new THREE.Quaternion(), EU = new TH
 for (let i = 0; i < BN; i++) { const a = Math.random() * 6.28, r = 2.6 + Math.random() * 4; bd.push({ x: Math.cos(a) * r, y: Math.random() * 10 - 4, z: Math.sin(a) * r * .45 - 1.6, v: .25 + Math.random() * .6, rx: Math.random() * 6, ry: Math.random() * 6, s: .7 + Math.random() * .8 }); }
 SG.add(beans);
 const cupSteam = makeSteam(mobile ? 6 : 9); G.add(cupSteam);
-const LB = mobile ? 6 : 12, landBeans = new THREE.InstancedMesh(beans.geometry, beans.material, LB), ld = [];
-for (let i = 0; i < LB; i++) ld.push({ ph: 0, wait: 1 + Math.random() * 3, x: 0, y: 9, z: 0, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, wx: 0, wy: 0, s: 1, b: 0, rest: 0, fade: 1 });
-G.add(landBeans);
 const mRing = new THREE.Mesh(new THREE.TorusGeometry(1, .008, 8, 64), new THREE.MeshStandardMaterial({ color: 0x8a5a30, roughness: .55, envMap: envA })); mRing.rotation.x = Math.PI / 2; mRing.visible = false; G.add(mRing);
 const rcBlob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); rcBlob.rotation.x = -Math.PI / 2; rcBlob.position.y = -1.3; rcBlob.scale.setScalar(5.2); SG.add(rcBlob);
 const CAMK = [[0, 0, 1.3, 9, .1], [.15, 2.4, 1.5, 7.6, .5], [.45, -1.0, 1.7, 9.4, 1.4], [.7, .4, 1.8, 9.4, 1.4], [1, 0, 6.4, 1.4, 0]];
@@ -128,10 +125,6 @@ loader.load((window.__MODELS && window.__MODELS.cup) || './models/cup.glb', (g) 
   FL = floorY + .01; FH = (topY - FL) / .94; RT = rTop; RB = Math.min(rBot, rTop * .9);
   liq.geometry.dispose(); liq.geometry = new THREE.CylinderGeometry(RT * .985, RB * .985, FH, 64); liq.geometry.translate(0, FH / 2, 0); liq.position.y = FL;
   cre.geometry.dispose(); cre.geometry = new THREE.CircleGeometry(RT * .985, 64);
-  let sauc = null; obj.traverse((o) => { if (o.isMesh && o.name.startsWith('Cylinder001')) sauc = o; });
-  if (sauc) { const sb = new THREE.Box3().setFromObject(sauc), cR = Math.min(cb.max.x - cb.min.x, cb.max.z - cb.min.z) / 2, sR = Math.min(sb.max.x - sb.min.x, sb.max.z - sb.min.z) / 2, mid = (cR + sR) / 2, sm0 = sauc.material.side; sauc.material.side = THREE.DoubleSide;
-    rc.set(new THREE.Vector3(cx + mid, sb.max.y + 2, cz), new THREE.Vector3(0, -1, 0)); const sh = rc.intersectObject(sauc, false)[0]; sauc.material.side = sm0;
-    if (sh) LAND = { y: sh.point.y, r0: cR + .2, r1: sR - .25 }; }
   artDisc = art; artM = art.material; G.add(pivot);
 });
 CH.forEach((c, i) => { if (!c.file) return; loader.load((window.__MODELS && window.__MODELS[c.file]) || `./models/${c.file}.glb`, (g) => {
@@ -209,24 +202,8 @@ function frame(now) {
     if (mln) mln.textContent = Math.round(f / .94 * 180); if (tmp) tmp.textContent = Math.round(f / .94 * 92);
     const k3 = 1 - Math.exp(-dt * 3.2); G.rotation.y += ((mx * .7 + p * 1.4 + spin) - G.rotation.y) * k3; G.rotation.x += ((my * .18 + .3 * (1 - gA)) - G.rotation.x) * k3; G.scale.setScalar(1 + pulse * .03);
     if (artM) { const fn = gA > .002; if (fn !== artFade) { artFade = fn; artM.transparent = fn; artM.needsUpdate = true; } artM.opacity = 1 - gA; artDisc.visible = gA < .999; }
-    for (let j = 0; j < BN; j++) { const d = bd[j]; d.vv = Math.min(d.v * 2.4, (d.vv ?? d.v * .5) + 2.2 * dt); d.y -= d.vv * dt * sp; if (d.y < -4) { d.y = 6; d.vv = d.v * .5; } d.rx += dt * .6 * sp; d.ry += dt * .4 * sp; PV.set(d.x + Math.sin(t * .6 + d.rx) * .1 * sp, d.y, d.z); Q.setFromEuler(EU.set(d.rx, d.ry, 0)); MX.compose(PV, Q, SC.set(1, .62, .72).multiplyScalar(d.s)); beans.setMatrixAt(j, MX); }
+    for (let j = 0; j < BN; j++) { const d = bd[j]; d.y -= d.v * dt * sp; if (d.y < -4) d.y = 6; d.rx += dt * .6 * sp; d.ry += dt * .4 * sp; PV.set(d.x, d.y, d.z); Q.setFromEuler(EU.set(d.rx, d.ry, 0)); MX.compose(PV, Q, SC.set(1, .62, .72).multiplyScalar(d.s)); beans.setMatrixAt(j, MX); }
     beans.instanceMatrix.needsUpdate = true;
-    if (LAND) {
-      const act = cur > .55 && cur < 3.4;
-      for (let j = 0; j < LB; j++) {
-        const d = ld[j];
-        if (d.ph === 0) { if (act && t > d.wait) { const r = LAND.r0 + Math.random() * Math.max(.2, LAND.r1 - LAND.r0), a = Math.random() * 6.283; d.x = Math.cos(a) * r; d.z = Math.sin(a) * r; d.y = LAND.y + 3.2 + Math.random() * 1.6; d.vx = (Math.random() - .5) * .3; d.vz = (Math.random() - .5) * .3; d.vy = 0; d.rx = Math.random() * 6; d.ry = Math.random() * 6; d.wx = (Math.random() - .5) * 9; d.wy = (Math.random() - .5) * 9; d.s = .75 + Math.random() * .35; d.b = 0; d.fade = 1; d.ph = 1; } }
-        else if (d.ph === 1) {
-          d.vy -= 12 * dt; d.y += d.vy * dt; d.x += d.vx * dt; d.z += d.vz * dt; d.rx += d.wx * dt; d.ry += d.wy * dt;
-          const fl = LAND.y + .09 * d.s;
-          if (d.y <= fl) { d.y = fl; if (Math.abs(d.vy) > 1.6 && d.b < 2) { d.vy = -d.vy * .36; d.b++; d.vx *= .5; d.vz *= .5; d.wx *= .55; d.wy *= .55; } else { d.ph = 2; d.vy = 0; d.rest = 3 + Math.random() * 3; } }
-        } else if (d.ph === 2) { d.rx *= Math.pow(.02, dt); d.rest -= dt; if (d.rest < 0 || !act) { d.ph = 3; d.fade = 1; } }
-        else { d.fade -= dt * 1.6; if (d.fade <= 0) { d.ph = 0; d.wait = t + .5 + Math.random() * 2.5; } }
-        const sc = d.ph === 0 ? 0 : d.s * (d.ph === 3 ? Math.max(d.fade, 0) : 1);
-        PV.set(d.x, d.y, d.z); Q.setFromEuler(EU.set(d.ph === 2 ? 0 : d.rx, d.ry, 0)); MX.compose(PV, Q, SC.set(1, .62, .72).multiplyScalar(sc)); landBeans.setMatrixAt(j, MX);
-      }
-      landBeans.instanceMatrix.needsUpdate = true;
-    }
     mRing.visible = cre.visible; if (mRing.visible) { mRing.position.y = top + .003; mRing.scale.setScalar(RT * .985 * k); }
     cupSteam.children.forEach((m) => { const o = m.userData; o.o = (o.o + dt * (.18 + pulse * .3) * sp) % 1; m.position.set(Math.sin(o.o * 6 + t * .4 * (1 + o.o)) * .35, FL + FH * Math.max(f, 1 - gA) + .2 + o.o * 2.4, Math.cos(o.o * 5) * .3); m.scale.setScalar(.5 + o.o * 1.3); m.material.opacity = Math.sin(o.o * 3.14) * .22 * Math.max(clamp((f - .6) * 3, 0, 1), (1 - gA) * 1.1); });
     SG.scale.setScalar(narrow ? .76 : 1); SG.position.y = narrow ? 1.45 : 0;
