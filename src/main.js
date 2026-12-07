@@ -60,7 +60,7 @@ const G = new THREE.Group(); SG.add(G);
 const metal = new THREE.MeshStandardMaterial({ color: 0xcfd3d6, metalness: .95, roughness: .25, envMap: envA });
 const sauc = new THREE.Mesh(new THREE.CylinderGeometry(2, 1.7, .18, 64), metal); sauc.position.y = -1.1; G.add(sauc);
 const lip = new THREE.Mesh(new THREE.TorusGeometry(2, .06, 16, 64), metal); lip.rotation.x = Math.PI / 2; lip.position.y = -1.02; G.add(lip);
-G.add(new THREE.Mesh(new THREE.CylinderGeometry(1, .82, 2.05, 64, 1, true), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .14, roughness: .04, metalness: .2, side: THREE.DoubleSide, depthWrite: false, envMap: envA, envMapIntensity: 2 })));
+const glassM = new THREE.Mesh(new THREE.CylinderGeometry(1, .82, 2.05, 64, 1, true), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .14, roughness: .04, metalness: .2, side: THREE.DoubleSide, depthWrite: false, envMap: envA, envMapIntensity: 2 })); G.add(glassM);
 const rimR = new THREE.Mesh(new THREE.TorusGeometry(1, .02, 12, 64), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .5, roughness: .1, envMap: envA })); rimR.rotation.x = Math.PI / 2; rimR.position.y = 1.02; G.add(rimR);
 const lg = new THREE.CylinderGeometry(.96, .8, 1.9, 64); lg.translate(0, .95, 0);
 const liq = new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ color: 0x4a2210, roughness: .25, metalness: .1, envMap: envA })); liq.position.y = -.95; G.add(liq);
@@ -93,11 +93,21 @@ const splash = new THREE.Points(spGeo, new THREE.PointsMaterial({ map: steamTex,
 let spNext = 0, rippleT = 0;
 const bokeh = new THREE.Group(); scene.add(bokeh);
 for (let i = 0; i < (mobile ? 6 : 10); i++) { const b = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamTex, color: 0xffa13a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); b.position.set((Math.random() - .5) * 15, (Math.random() - .5) * 7 + 1, -3 - Math.random() * 3); b.scale.setScalar(1 + Math.random() * 2.4); b.userData = { s: Math.random() * 6 }; bokeh.add(b); }
-const BN = mobile ? 60 : 95, beans = new THREE.InstancedMesh(new THREE.SphereGeometry(.14, 14, 10), new THREE.MeshStandardMaterial({ color: 0x3a1f12, roughness: .45, metalness: .1, envMap: envA }), BN);
+function beanTex() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = '#3d2214'; x.fillRect(0, 0, 256, 128);
+  for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(${90 + Math.random() * 40},${50 + Math.random() * 25},25,${Math.random() * .22})`; x.fillRect(Math.random() * 256, Math.random() * 128, 3, 2); }
+  [64, 192].forEach((u) => { x.strokeStyle = '#150a05'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); for (let y = 6; y <= 122; y += 4) { const px = u + Math.sin(y / 128 * Math.PI * 2) * 6; y === 6 ? x.moveTo(px, y) : x.lineTo(px, y); } x.stroke(); x.strokeStyle = 'rgba(210,150,90,.18)'; x.lineWidth = 1.5; x.stroke(); });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const BN = mobile ? 60 : 95, beans = new THREE.InstancedMesh(new THREE.SphereGeometry(.14, 14, 10), new THREE.MeshStandardMaterial({ map: beanTex(), roughness: .42, metalness: .1, envMap: envA }), BN);
 const bd = [], MX = new THREE.Matrix4(), Q = new THREE.Quaternion(), EU = new THREE.Euler(), PV = new THREE.Vector3(), SC = new THREE.Vector3();
 for (let i = 0; i < BN; i++) { const a = Math.random() * 6.28, r = 2.6 + Math.random() * 4; bd.push({ x: Math.cos(a) * r, y: Math.random() * 10 - 4, z: Math.sin(a) * r * .45 - 1.6, v: .25 + Math.random() * .6, rx: Math.random() * 6, ry: Math.random() * 6, s: .7 + Math.random() * .8 }); }
 SG.add(beans);
 const cupSteam = makeSteam(mobile ? 6 : 9); G.add(cupSteam);
+/* the real latte-art cup greets you first, then hands over to the glass for the pour */
+const RC = new THREE.Group(); SG.add(RC); let rcPivot = null, rcMats = [], rcSteam = makeSteam(mobile ? 5 : 8), rcFade = false; RC.add(rcSteam);
+const rcBlob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); rcBlob.rotation.x = -Math.PI / 2; rcBlob.position.y = -1.3; rcBlob.scale.setScalar(5.2); RC.add(rcBlob);
 const CAMK = [[0, 0, 1.3, 9, .1], [.15, 2.4, 1.5, 7.6, .5], [.45, -1.0, 1.9, 9.2, 1.9], [.7, .4, 2.1, 9.2, 1.9], [1, 0, 6.4, 1.4, 0]];
 
 /* ---------- model chapters (4+) ---------- */
@@ -106,6 +116,11 @@ mgr.onProgress = (_, a, b) => { const p = Math.round(a / b * 100); $('#pct').tex
 mgr.onLoad = () => setTimeout(() => $('#loader').classList.add('off'), 350);
 const loader = new GLTFLoader(mgr); loader.setMeshoptDecoder(MeshoptDecoder);
 const M = CH.map(() => null);
+loader.load((window.__MODELS && window.__MODELS.latte) || './models/latte.glb', (g) => {
+  const obj = g.scene, box = new THREE.Box3().setFromObject(obj), sz = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3()), k = 4.1 / Math.max(sz.x, sz.z);
+  obj.position.sub(ctr); obj.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; if (o.material) { o.material.envMapIntensity = 1.1; rcMats.push(o.material); } } });
+  rcPivot = new THREE.Group(); rcPivot.add(obj); rcPivot.scale.setScalar(k); rcPivot.position.y = -1.19 + sz.y * k / 2; RC.add(rcPivot);
+});
 CH.forEach((c, i) => { if (!c.file) return; loader.load((window.__MODELS && window.__MODELS[c.file]) || `./models/${c.file}.glb`, (g) => {
   const obj = g.scene, box = new THREE.Box3().setFromObject(obj), sz = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3()), k = c.size / Math.max(sz.x, sz.y, sz.z);
   obj.position.sub(ctr); obj.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = 1; } });
@@ -128,18 +143,19 @@ CH.forEach((c, i) => {
   d.innerHTML = `${head}<p>${c.p}</p>${chips}${c.s ? `<small>${c.s}</small>` : ''}`; ui.appendChild(d); c.el = d;
   const w = document.createElement('div'); w.className = 'w'; w.innerHTML = `<span>${c.word}</span>`; words.appendChild(w); c.wEl = w;
 });
-$('#story').style.height = `${N * 100}vh`;
+let VH = innerHeight, lastW = innerWidth; // phones: chapter length fixed in px so the collapsing address bar can't shift the scene
+const setStory = () => { $('#story').style.height = mobile ? `${N * VH}px` : `${N * 100}vh`; }; setStory();
 const mln = $('#mln'), tmp = $('#tmp');
 
 /* ---------- input ---------- */
 const lenis = new Lenis({ lerp: RM ? 1 : .1, wheelMultiplier: .9 });
 let pourLvl = 0, intro = 0, cur = 0, target = 0, mx = 0, my = 0, spin = 0, spinV = 0, drag = false, lx = 0, pulse = 0, rtS = -1, t = 0;
 const cA = new THREE.Color(), cB = new THREE.Color(), cC = new THREE.Color();
-lenis.on('scroll', () => { target = clamp(scrollY / innerHeight, 0, N - 1); });
+lenis.on('scroll', () => { target = clamp(scrollY / (mobile ? VH : innerHeight), 0, N - 1); });
 addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; if (drag) { spinV = (e.clientX - lx) * .01; spin += spinV; lx = e.clientX; } });
-addEventListener('pointerdown', (e) => { if (e.target.closest('a,button,input,select,form,nav,#menu')) return; drag = true; lx = e.clientX; pulse = 1; if (cur < STORY + .5) rtS = 0; });
-addEventListener('pointerup', () => { drag = false; });
-function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('pointerdown', (e) => { if (e.target.closest('a,button,input,select,form,nav,#menu')) return; drag = e.pointerType !== 'touch'; lx = e.clientX; pulse = 1; if (cur < STORY + .5) rtS = 0; });
+addEventListener('pointerup', () => { drag = false; }); addEventListener('pointercancel', () => { drag = false; });
+function resize() { if (mobile) { if (Math.abs(innerWidth - lastW) > 40) { VH = innerHeight; lastW = innerWidth; } else VH = Math.max(VH, innerHeight); setStory(); } R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
 /* ---------- loop ---------- */
@@ -177,10 +193,18 @@ function frame(now) {
     U.t.value = now / 1000; if (rtS >= 0) { rtS += dt * .9; U.rt.value = rtS * 1.6; if (rtS > 1) { rtS = -1; U.rt.value = 9; } }
     if (mln) mln.textContent = Math.round(f / .94 * 180); if (tmp) tmp.textContent = Math.round(f / .94 * 92);
     const k3 = 1 - Math.exp(-dt * 3.2); G.rotation.y += ((mx * .7 + p * 1.4 + spin) - G.rotation.y) * k3; G.rotation.x += ((my * .18) - G.rotation.x) * k3; G.scale.setScalar(1 + pulse * .03);
+    const gA = sm(clamp((cur - .12) / .55)), fadeNow = gA > .002;
+    if (rcPivot) {
+      RC.visible = gA < .999; rcPivot.rotation.set(.4 + my * .1, G.rotation.y + t * .2 * sp, 0); RC.position.y = gA * .9; RC.scale.setScalar(1 - gA * .12);
+      if (fadeNow !== rcFade) { rcFade = fadeNow; rcMats.forEach((m) => { m.transparent = fadeNow; m.needsUpdate = true; }); }
+      if (fadeNow) rcMats.forEach((m) => { m.opacity = 1 - gA; });
+      rcSteam.children.forEach((q) => { const o = q.userData; o.o = (o.o + dt * .16 * sp) % 1; q.position.set(Math.sin(o.o * 6 + t) * .3, .3 + o.o * 2.2, Math.cos(o.o * 5) * .25 + .2); q.scale.setScalar(.5 + o.o * 1.2); q.material.opacity = Math.sin(o.o * 3.14) * .24 * (1 - gA); });
+    }
+    const gv = gA > .01; sauc.visible = lip.visible = glassM.visible = rimR.visible = gv; if (gv) { metal.transparent = gA < .998; metal.opacity = gA; glassM.material.opacity = .14 * gA; rimR.material.opacity = .5 * gA; }
     for (let j = 0; j < BN; j++) { const d = bd[j]; d.y -= d.v * dt * sp; if (d.y < -4) d.y = 6; d.rx += dt * .6 * sp; d.ry += dt * .4 * sp; PV.set(d.x, d.y, d.z); Q.setFromEuler(EU.set(d.rx, d.ry, 0)); MX.compose(PV, Q, SC.set(1, .62, .72).multiplyScalar(d.s)); beans.setMatrixAt(j, MX); }
     beans.instanceMatrix.needsUpdate = true;
     cupSteam.children.forEach((m) => { const o = m.userData; o.o = (o.o + dt * (.18 + pulse * .3) * sp) % 1; m.position.set(Math.sin(o.o * 6 + t * .4 * (1 + o.o)) * .35, top + .2 + o.o * 2.4, Math.cos(o.o * 5) * .3); m.scale.setScalar(.5 + o.o * 1.3); m.material.opacity = Math.sin(o.o * 3.14) * .22 * clamp((f - .6) * 3, 0, 1); });
-    SG.scale.setScalar(narrow ? .72 : 1); SG.position.y = narrow ? .9 : 0;
+    SG.scale.setScalar(narrow ? .76 : 1); SG.position.y = narrow ? 1.45 : 0;
   }
 
   /* camera: orbit path through the story, then settle into the model view */
@@ -194,11 +218,11 @@ function frame(now) {
   M.forEach((m, k) => {
     if (!m) return; const d = k - cur, ad = Math.abs(d); m.root.visible = ad < 1.4; if (!m.root.visible) return;
     const side = CH[k].side === 'L' ? 1 : -1;
-    m.root.position.set(side * spread + d * 11, (narrow ? .95 : 0) + Math.sin(t * .8 + k) * .07, -ad * 4);
+    m.root.position.set(side * spread + d * 11, (narrow ? 1.2 : 0) + Math.sin(t * .8 + k) * .07, -ad * 4);
     const front = CH[k].file === 'maker';
     m.pivot.rotation.set(m.tilt + my * .2, d * 1.6 + (front ? Math.sin(t * .35) * .5 : t * .28 * sp) + mx * .5 + (k === idx ? spin : 0), 0);
     if (m.drops) { m.drops.rotation.copy(m.pivot.rotation); m.drops.children.forEach((q, n) => { const u = (t * 1.1 + n / 3) % 1; q.position.set(0, .42 - u * u * .25, .1); q.scale.set(.03, .045, .03).multiplyScalar(1 - u * .4); }); }
-    m.root.scale.setScalar((narrow ? .62 : 1) * (1 - Math.min(ad, 1) * .3) * (1 + (k === idx ? pulse * .05 : 0)));
+    m.root.scale.setScalar((narrow ? .74 : 1) * (1 - Math.min(ad, 1) * .3) * (1 + (k === idx ? pulse * .05 : 0)));
     if (m.steam) m.steam.children.forEach((s) => { const o = s.userData; o.o = (o.o + dt * (.16 + pulse * .3) * sp) % 1; s.position.set(Math.sin(o.o * 6 + t + k) * .3, (CH[k].steamY ?? m.h * .5 + .1) + o.o * 2.2, Math.cos(o.o * 5 + k) * .25); s.scale.setScalar(.5 + o.o * 1.3); s.material.opacity = Math.sin(o.o * 3.14) * .26 * clamp(1 - ad * 1.5, 0, 1) * CH[k].steam; });
   });
 
@@ -265,3 +289,8 @@ document.querySelectorAll('#lineup h2,#lineup .sub,.card,#tale p,#menu h2,.tabs,
 document.querySelectorAll('.card').forEach((c, i) => { c.style.transitionDelay = `${i * 70}ms`; });
 const hr = +new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', hour12: false }) % 24, openNow = hr >= 7 && hr < 22;
 $('#open').innerHTML = `<i style="background:${openNow ? '#5fd38a' : '#e0705a'}"></i>${openNow ? 'Open now, until 10 pm' : 'Closed now, opens 7 am'}`;
+
+/* ---------- fine details ---------- */
+const chapEl = $('#chap'); let lastChap = -1;
+setInterval(() => { const i = clamp(Math.round(cur), 0, N - 1); if (i !== lastChap) { lastChap = i; chapEl.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b> / ${String(N).padStart(2, '0')} &nbsp; ${CH[i].word}`; } chapEl.style.opacity = scrollY > innerHeight * (N - .4) ? 0 : 1; }, 120);
+const dIn = document.querySelector('#rf input[type=date]'); if (dIn) dIn.min = new Date().toISOString().slice(0, 10);

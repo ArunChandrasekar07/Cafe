@@ -102,3 +102,17 @@ section,footer{position:relative;z-index:6}
 #open{display:inline-flex;align-items:center;gap:8px}#open i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 4px #ffffff14}
 body.nogl #gl{display:none}body.nogl #story{height:100vh}body.nogl .p{opacity:1!important}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.wd>span{transform:none;transition:none}}
+
+::selection{background:var(--crema);color:#1a0e08}
+html{scrollbar-width:thin;scrollbar-color:#6b5036 #120b08}
+#chap{position:fixed;left:6vw;bottom:3.2vh;z-index:6;font:500 13px 'Instrument Sans';letter-spacing:.14em;text-transform:uppercase;color:var(--mute);transition:opacity .4s;pointer-events:none}
+#chap b{color:var(--acc);font:800 15px 'Bricolage Grotesque';letter-spacing:0}
+.card,#nav .cta,#nl button,#rf button,.tabs button{cursor:pointer}
+@media (max-width:640px){
+  #nav .lk{display:none}#nav{padding:6px 7px 6px 16px;gap:8px;backdrop-filter:none;-webkit-backdrop-filter:none;background:#120b08e6}#nav .logo{font-size:19px}#nav .cta{padding:9px 16px}#snd{width:36px;height:36px}
+  .w span{filter:none}#grain,#vig,#chap{display:none}
+  .p h1,.p h2{font-size:clamp(38px,11vw,56px)}#ml{font-size:clamp(64px,19vw,96px)}.p.L,.p.R{left:5vw;right:5vw;width:auto}
+  #cards{grid-template-columns:1fr}.card{min-height:0}#lineup,#menu,#reserve{padding-left:5vw;padding-right:5vw}
+  #rf input,#rf select,#nl input{min-width:0;width:100%}#rf label{flex:1 1 100%}#rf button{width:100%}
+}
+@media (hover:none){.card:hover{box-shadow:0 12px 30px -14px #00000066}#items li:hover{padding-left:0;color:inherit}}
