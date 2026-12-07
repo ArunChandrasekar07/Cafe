@@ -1,9 +1,15 @@
-HOW TO SEE THE SITE
-1. Double-click OPEN-ME-kaapi-atelier.html  (opens in Chrome/Edge/Safari, needs internet only for fonts)
-2. Scroll slowly. Move the mouse. Drag a model to spin it. Click to ripple the coffee.
+KAAPI ATELIER
 
-TO EDIT / PUBLISH (needs Node.js from nodejs.org)
+JUST WANT TO LOOK?   Double-click OPEN-ME-kaapi-atelier.html
+
+WANT IT ONLINE (best way, no Node needed)
+  1. Go to netlify.com/drop (or vercel.com) and sign in free.
+  2. Drag the folder "ready-to-upload" onto the page. You get a live link in a minute.
+  3. Add your own domain later in the site settings.
+
+WANT TO EDIT THE DESIGN (needs Node.js from nodejs.org)
   npm install
-  npm run dev       -> live editing at http://localhost:5173
-  npm run build     -> final site in the dist folder (upload dist to Vercel/Netlify)
-Do NOT double-click index.html: it is source code and will look blank.
+  npm run dev       -> live editing
+  npm run build     -> rebuilds the "dist" folder (upload that instead)
+
+Change WhatsApp number and menu in src/main.js. Do NOT double-click index.html (source code, looks blank).
