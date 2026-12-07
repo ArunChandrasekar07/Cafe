@@ -155,7 +155,7 @@ function frame(now) {
   fpsAcc += dt; fpsN++; if (fpsAcc > 2) { const ms = fpsAcc / fpsN * 1000; if (ms > 26 && dpr > .9) { dpr = Math.max(.9, dpr - .25); R.setPixelRatio(dpr); resize(); } fpsAcc = 0; fpsN = 0; }
 
   /* cup story */
-  const OFF = [1.4, -1.4, 1.4, -1.4], oi = Math.floor(clamp(cur, 0, STORY - .001)), ox = OFF[oi] + (OFF[oi + 1] - OFF[oi]) * sm(clamp(cur - oi, 0, 1)) * (cur < STORY ? 1 : 0);
+  const OFF = [1.4, -1.4, 1.4, -1.4], oi = Math.floor(clamp(cur, 0, STORY - .001)), ox = OFF[oi] + (OFF[oi + 1] - OFF[oi]) * sm(clamp(cur - oi));
   SG.visible = cur < STORY + 1.3; SG.position.x = (narrow ? 0 : ox * (1 - away)) - away * 16;
   if (SG.visible) {
     const p = clamp(cur / STORY, 0, 1), f = sm(clamp((p - .2) / .5, 0, 1)) * .94, top = -.95 + 1.9 * f, k = (.8 + .16 * f) / .96;
