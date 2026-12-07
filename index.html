@@ -7,33 +7,28 @@
 <meta name="description" content="A filter coffee room in Chennai. Scroll through the cup, the brew, the tea and the reserve.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,800&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,800&family=Instrument+Sans:wght@400;500&family=Newsreader:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="loader"><div><b>Thuli</b><i id="bar"></i><span id="pct">0</span></div></div>
-<nav><b>Thuli</b><a href="#menu">Menu</a><a href="#reserve">Reserve</a></nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter></svg>
+<div id="loader"><b>Thuli</b><span id="pct">0</span></div>
+<header id="nav"><a class="logo" data-go="0" href="#">Thuli</a>
+  <nav><a class="lk" data-go="0" href="#">Story</a><a class="lk" data-go="4" href="#">Craft</a><a class="lk" data-go="#lineup" href="#lineup">Line-up</a><a class="lk" data-go="#reserve" href="#reserve">Visit</a></nav>
+  <a class="cta" data-go="#reserve" href="#reserve">Reserve</a></header>
 <div id="words" aria-hidden="true"></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="grain" aria-hidden="true"></div>
 <div id="ui"></div>
-<ol id="dots" aria-label="Chapters"></ol>
 <div id="story"></div>
-<section id="menu">
-  <h2>Today at the counter</h2>
-  <div class="tabs" role="tablist"></div>
-  <ul id="items"></ul>
-  <section id="reserve">
-    <h2>Hold a table</h2>
-    <form id="rf">
-      <label>Name<input name="n" required autocomplete="name"></label>
-      <label>Date<input name="d" type="date" required></label>
-      <label>Guests<select name="g"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-      <button>Send on WhatsApp</button>
-    </form>
-  </section>
-  <div class="big">Thuli</div>
-  <footer><span>12 Nungambakkam High Rd, Chennai</span><span>Open daily, 7 am to 10 pm</span><a href="https://maps.google.com/?q=Nungambakkam+High+Road+Chennai">Get directions</a></footer>
-</section>
+<div class="marq" aria-hidden="true"><div>Filter kaapi &nbsp;✦&nbsp; Cold brew &nbsp;✦&nbsp; Mint tea &nbsp;✦&nbsp; Cardamom latte &nbsp;✦&nbsp; Coorg pour-over &nbsp;✦&nbsp; Filter kaapi &nbsp;✦&nbsp; Cold brew &nbsp;✦&nbsp; Mint tea &nbsp;✦&nbsp; Cardamom latte &nbsp;✦&nbsp; Coorg pour-over &nbsp;✦&nbsp;</div></div>
+<section id="lineup"><h2><b>THE</b> <i>line-up</i></h2><p class="sub">Six drinks. One kitchen. No shortcuts.</p><div id="cards"></div></section>
+<section id="tale"><p>Our <mark>darkest roast</mark> lands soft up front, a hit of <mark>jaggery</mark> in the middle, and a bitterness that knows exactly when to leave. Poured for people who read the <mark>menu twice</mark>. Come in slow.</p></section>
+<section id="menu"><h2>The full menu</h2><div class="tabs" role="tablist"></div><ul id="items"></ul></section>
+<section id="reserve"><h2>Hold a table</h2><p class="sub">Friday evenings are for the reserve pour. Book ahead.</p>
+  <form id="rf"><label>Name<input name="n" required autocomplete="name"></label><label>Date<input name="d" type="date" required></label><label>Guests<select name="g"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label><button>Send on WhatsApp</button></form></section>
+<footer id="foot"><div class="wrap"><h3>Get on the <i>list</i></h3><form id="nl"><input type="email" placeholder="you@email.com" aria-label="Email" required><button>Join</button></form></div>
+  <div class="big">THULI</div>
+  <div class="meta"><span>12 Nungambakkam High Rd, Chennai</span><span>Open daily, 7 am to 10 pm</span><a href="https://maps.google.com/?q=Nungambakkam+High+Road+Chennai">Get directions</a></div></footer>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
