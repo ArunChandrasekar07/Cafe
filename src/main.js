@@ -1,3 +1,4 @@
+import './entrance.js'; // entrance runs first (cup fills, doors open)
 import './style.css';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -108,7 +109,7 @@ const CAMK = [[0, 0, 1.3, 9, .1], [.15, 2.4, 1.5, 7.6, .5], [.45, -1.0, 1.7, 9.4
 /* ---------- model chapters (4+) ---------- */
 const mgr = new THREE.LoadingManager();
 mgr.onProgress = (_, a, b) => { const p = Math.round(a / b * 100); $('#pct').textContent = p; $('#loader').style.setProperty('--p', p + '%'); };
-mgr.onLoad = () => setTimeout(() => $('#loader').classList.add('off'), 350);
+mgr.onLoad = () => (window.__K_ready ? window.__K_ready() : setTimeout(() => $('#loader').classList.add('off'), 350)); // entrance.js decides when the doors open
 const loader = new GLTFLoader(mgr); loader.setMeshoptDecoder(MeshoptDecoder);
 const M = CH.map(() => null);
 loader.load((window.__MODELS && window.__MODELS.cup) || './models/cup.glb', (g) => {
@@ -172,7 +173,7 @@ function frame(now) {
   const kd = 1 - Math.exp(-dt * 6.5); cur += (target - cur) * (RM ? 1 : kd); spinV *= Math.pow(.94, dt * 60); if (!drag) spin += spinV; pulse *= .92;
   const asp = innerWidth / innerHeight, narrow = asp < .8, zf = asp < 1 ? 1 + (1 - asp) * .9 : 1, idx = Math.round(cur);
   const sp = RM ? 0 : 1, away = sm(clamp(cur - STORY, 0, 1));
-  intro = Math.min(1, intro + dt * .45); const ie = RM ? 1 : 1 - Math.pow(1 - intro, 3);
+  intro = Math.min(1, intro + dt * .45 * (window.__enter === false ? 0 : 1)); /* camera move-in waits for 'Enter' */ const ie = RM ? 1 : 1 - Math.pow(1 - intro, 3);
   fpsAcc += dt; fpsN++; if (fpsAcc > 2) { const ms = fpsAcc / fpsN * 1000; if (ms > 26 && dpr > .9) { dpr = Math.max(.9, dpr - .25); R.setPixelRatio(dpr); resize(); } fpsAcc = 0; fpsN = 0; }
 
   /* cup story */

@@ -36,3 +36,7 @@ Saved versions: `locked-v1.1` (exactly your uploaded file), `v2.0-interactive` (
 - Line-up grid is 3 + 3 (was 5 + 1 orphan); 2 columns on tablets, 1 on phones, 6 on very wide screens.
 - Footer has room so the floating order button never covers the links.
 Saved versions: `pre-recording-fixes` (before), `v2.1-recording-fixes` (this).
+
+## v3.0 entrance
+A glass cup slowly fills with coffee (a stream pours in, the surface ripples) while the app loads. The level eases toward real progress and never jumps, then an "Enter the room" button appears (Enter / Space also work, plus "Enter with sound"). The café doors slide open and the hero plays in at that moment. Files: `src/entrance.js` + the entrance block at the end of `src/style.css` + the loader markup in `index.html`.
+Saved versions: `pre-entrance` (before), `v3.0-entrance` (this).

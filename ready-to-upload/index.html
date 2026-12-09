@@ -10,15 +10,39 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,800&family=Instrument+Sans:wght@400;500&family=Newsreader:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-DUU4FrMe.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-B1dRdQxV.css">
+  <script type="module" crossorigin src="./assets/index-C6WPMwM-.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CkDOhW1e.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter></svg>
 <a class="skip" href="#lineup">Skip to menu</a>
 <div id="prog"></div><div id="vig" aria-hidden="true"></div>
 <div id="chap" aria-hidden="true"></div>
-<div id="loader"><b>Kaapi</b><span id="pct">0</span></div>
+<div id="loader" role="dialog" aria-label="Kaapi Atelier is loading">
+  <div class="half l"></div><div class="half r"></div>
+  <div class="ld">
+    <svg id="ldsvg" viewBox="0 0 240 250" aria-hidden="true">
+      <defs>
+        <clipPath id="ldbowl"><path d="M54 98H186C186 150 166 184 120 186C74 184 54 150 54 98Z"/></clipPath>
+        <linearGradient id="ldcof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5530"/><stop offset=".25" stop-color="#4a2512"/><stop offset="1" stop-color="#2a130a"/></linearGradient>
+        <linearGradient id="ldglass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".18" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>
+      </defs>
+      <g class="steam"><path d="M96 70c-10-14 10-22 0-38"/><path d="M122 66c-10-16 10-24 0-42"/><path d="M148 70c-10-14 10-22 0-38"/></g>
+      <ellipse cx="120" cy="198" rx="96" ry="17" fill="#e9dfd1"/><ellipse cx="120" cy="193" rx="96" ry="15" fill="#fbf6ee"/><ellipse cx="120" cy="192" rx="62" ry="9" fill="#e4d9ca"/>
+      <path d="M186 112c24 0 26 34-2 42" fill="none" stroke="#ffffff55" stroke-width="7" stroke-linecap="round"/>
+      <g clip-path="url(#ldbowl)"><g id="liq" transform="translate(0 190)"><path id="w1" class="wv a" fill="url(#ldcof)"/><path id="w2" class="wv b" fill="#a8703f" opacity=".55"/><rect x="0" y="6" width="240" height="200" fill="url(#ldcof)"/></g></g>
+      <path d="M54 98H186C186 150 166 184 120 186C74 184 54 150 54 98Z" fill="url(#ldglass)" stroke="#ffffff88" stroke-width="2.2" stroke-linejoin="round"/>
+      <ellipse cx="120" cy="98" rx="66" ry="9" fill="none" stroke="#ffffffaa" stroke-width="2"/>
+      <path d="M66 110C66 140 74 160 90 172" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+      <rect id="stm" x="118.4" y="-30" width="3.2" height="150" rx="1.6" fill="#5a2d14"/>
+      <ellipse id="rip" class="rip" cx="120" cy="190" rx="10" ry="2.4" fill="none" stroke="#d9a566" stroke-width="1.4"/>
+    </svg>
+    <h1 class="wm"><span class="ch"><i>K</i><i>a</i><i>a</i><i>p</i><i>i</i></span> <em>Atelier</em></h1>
+    <p class="st" aria-live="polite"><span id="stx">Grinding</span> <span id="pc2">00</span><small>%</small></p>
+    <span id="pct" hidden>0</span>
+    <div class="ent"><button id="enter" type="button">Enter the room</button><button id="enters" type="button">Enter with sound ♪</button></div>
+  </div>
+</div>
 <header id="nav"><a class="logo" data-go="0" href="#">Kaapi<i>Atelier</i></a>
   <nav><a class="lk" data-go="0" href="#">Story</a><a class="lk" data-go="4" href="#">Craft</a><a class="lk" data-go="#lineup" href="#lineup">Line-up</a><a class="lk" data-go="#reserve" href="#reserve">Visit</a></nav>
   <button id="snd" aria-label="Toggle sound" aria-pressed="false" title="Sound">♪</button><a class="cta" data-go="#reserve" href="#reserve">Reserve</a></header>
