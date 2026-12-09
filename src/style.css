@@ -147,11 +147,6 @@ html{scrollbar-width:thin;scrollbar-color:#6b5036 #120b08}
 #loader .st{font:500 13px 'Instrument Sans';letter-spacing:.18em;text-transform:uppercase;color:#a98f72;min-height:20px;transition:opacity .4s}
 #loader .st #pc2{font:800 15px 'Bricolage Grotesque';color:#d9a566;letter-spacing:0;font-variant-numeric:tabular-nums}#loader .st small{font-size:11px;margin-left:1px}
 #loader.ready .st{opacity:0;position:absolute;pointer-events:none}
-#loader .ent{display:grid;gap:12px;justify-items:center;min-height:96px;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .7s .2s,transform .7s .2s}
-#loader.ready .ent{opacity:1;transform:none;pointer-events:auto}
-#loader #enter{all:unset;box-sizing:border-box;cursor:pointer;padding:15px 34px;border-radius:99px;background:#d9a566;color:#1a0e08;font:500 17px 'Instrument Sans';transition:transform .25s,box-shadow .25s;box-shadow:0 0 0 0 #d9a56655}
-#loader #enter:hover{transform:scale(1.05);box-shadow:0 0 0 10px #d9a56622}#loader #enter:active{transform:scale(.97)}
-#loader #enters{all:unset;cursor:pointer;font:500 14px 'Instrument Sans';color:#a98f72;padding:6px 12px;border-radius:99px;transition:color .25s}#loader #enters:hover{color:#f3e6d3}
 #loader button:focus-visible{outline:2px solid #fff;outline-offset:4px}
 /* the page waits behind the doors, then plays in */
 body.k-gate{overflow:hidden}

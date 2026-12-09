@@ -38,5 +38,5 @@ Saved versions: `locked-v1.1` (exactly your uploaded file), `v2.0-interactive` (
 Saved versions: `pre-recording-fixes` (before), `v2.1-recording-fixes` (this).
 
 ## v3.0 entrance
-A glass cup slowly fills with coffee (a stream pours in, the surface ripples) while the app loads. The level eases toward real progress and never jumps, then an "Enter the room" button appears (Enter / Space also work, plus "Enter with sound"). The café doors slide open and the hero plays in at that moment. Files: `src/entrance.js` + the entrance block at the end of `src/style.css` + the loader markup in `index.html`.
+A glass cup slowly fills with coffee (a stream pours in, the surface ripples) while the app loads. The level eases toward real progress and never jumps, then the café doors slide open by themselves (no button) and the hero plays in at that moment. Files: `src/entrance.js` + the entrance block at the end of `src/style.css` + the loader markup in `index.html`.
 Saved versions: `pre-entrance` (before), `v3.0-entrance` (this).
