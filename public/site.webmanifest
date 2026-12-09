@@ -1,0 +1,25 @@
+{
+  "name": "Kaapi Atelier",
+  "short_name": "Kaapi",
+  "description": "Filter coffee room, Chennai",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#120b08",
+  "theme_color": "#120b08",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
