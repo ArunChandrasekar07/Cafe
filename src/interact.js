@@ -137,6 +137,11 @@ function init() {
     if (!fn) return; s.classList.add('k-link'); s.tabIndex = 0; s.setAttribute('role', 'button'); s.addEventListener('click', fn); s.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
   });
 
+  /* ---- top progress line: always tracks the whole page, all the way to 100% at the footer ---- */
+  const prog = $('#prog');
+  const paintProg = () => { const max = Math.max(1, document.documentElement.scrollHeight - innerHeight); let v = scrollY / max; if (max - scrollY < 3) v = 1; prog.style.transform = `scaleX(${clamp(v, 0, 1).toFixed(4)})`; };
+  addEventListener('scroll', paintProg, { passive: true }); addEventListener('resize', paintProg); new ResizeObserver(paintProg).observe(document.body); paintProg();
+
   /* ---- nav highlight: keeps working below the 3D chapters (Line-up, then Visit at the booking section and footer) ---- */
   const links = $$('#nav .lk'), lu = $('#lineup'), rs = $('#reserve');
   const navSync = () => { const y = scrollY + innerHeight * .4, act = y >= rs.offsetTop ? 3 : y >= lu.offsetTop ? 2 : scrollY / chH() >= 3.5 ? 1 : 0; links.forEach((a, n) => a.classList.toggle('on', n === act)); };

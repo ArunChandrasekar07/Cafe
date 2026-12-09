@@ -15,15 +15,14 @@ if (L) {
     if (entered) return; requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     real = Math.max(real, parseFloat(pct.textContent) || 0);
-    const goal = Math.min(real, RM ? 100 : Math.min(100, (now - t0) / 3000 * 100));
-    dp += (goal - dp) * (RM ? 1 : 1 - Math.exp(-dt * 4.2));
-    if (!ready && real >= 100 && dp > 99.3) { ready = true; dp = 100; L.classList.add('ready'); setTimeout(go, 900); }
+    const goal = Math.min(real, RM ? 100 : Math.min(100, (now - t0) / 2100 * 100));
+    dp += (goal - dp) * (RM ? 1 : 1 - Math.exp(-dt * 6));
+    if (!ready && real >= 100 && dp > 99.3) { ready = true; dp = 100; L.classList.add('ready'); setTimeout(go, 600); }
     const lv = dp / 100, Y = 190 - lv * 94;
     liq.setAttribute('transform', `translate(0 ${Y.toFixed(2)})`);
     stm.setAttribute('height', (Y + 40).toFixed(1)); stm.setAttribute('width', (3.2 + Math.sin(now / 90) * .5).toFixed(2)); stm.setAttribute('x', (118.4 - Math.sin(now / 90) * .25).toFixed(2));
     rip.setAttribute('cy', Y.toFixed(2));
-    pc.textContent = String(Math.round(dp)).padStart(2, '0');
-    stx.textContent = ready ? 'Ready' : lv < .3 ? 'Grinding' : lv < .8 ? 'Brewing' : 'Pouring';
+    if (!ready) { pc.textContent = String(Math.round(dp)).padStart(2, '0'); stx.textContent = lv < .3 ? 'Grinding' : lv < .8 ? 'Brewing' : 'Pouring'; L.classList.toggle('fin', dp > 93); }
   }
   requestAnimationFrame(frame);
   function go() {

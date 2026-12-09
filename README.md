@@ -40,3 +40,8 @@ Saved versions: `pre-recording-fixes` (before), `v2.1-recording-fixes` (this).
 ## v3.0 entrance
 A glass cup slowly fills with coffee (a stream pours in, the surface ripples) while the app loads. The level eases toward real progress and never jumps, then the café doors slide open by themselves (no button) and the hero plays in at that moment. Files: `src/entrance.js` + the entrance block at the end of `src/style.css` + the loader markup in `index.html`.
 Saved versions: `pre-entrance` (before), `v3.0-entrance` (this).
+
+## v3.2 fixes
+- Top progress line now tracks the entire page and reaches exactly 100% at the footer (it used to freeze after the 3D chapters).
+- Entrance: cup fills ~30% faster (about 2.1 s) and the "Ready 100%" text is gone (status text fades out before the cup is full).
+Saved versions: `pre-progress-fix` (before), `v3.2-progress-entrance`.

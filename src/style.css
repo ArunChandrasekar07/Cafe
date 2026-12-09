@@ -146,7 +146,7 @@ html{scrollbar-width:thin;scrollbar-color:#6b5036 #120b08}
 #loader .wm em{font:italic 400 1.02em 'Newsreader',serif;color:#d9a566;letter-spacing:0;opacity:0;animation:ch .9s .5s cubic-bezier(.2,.8,.2,1) forwards}
 #loader .st{font:500 13px 'Instrument Sans';letter-spacing:.18em;text-transform:uppercase;color:#a98f72;min-height:20px;transition:opacity .4s}
 #loader .st #pc2{font:800 15px 'Bricolage Grotesque';color:#d9a566;letter-spacing:0;font-variant-numeric:tabular-nums}#loader .st small{font-size:11px;margin-left:1px}
-#loader.ready .st{opacity:0;position:absolute;pointer-events:none}
+#loader.fin .st,#loader.ready .st{opacity:0;pointer-events:none}
 #loader button:focus-visible{outline:2px solid #fff;outline-offset:4px}
 /* the page waits behind the doors, then plays in */
 body.k-gate{overflow:hidden}
